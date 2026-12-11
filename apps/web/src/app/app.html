@@ -1,10 +1,5 @@
 <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Đến nội dung chính</a>
-<header class="gp-topbar">
-  <div class="gp-topbar__brand">
-    <span class="gp-topbar__brand-mark"></span>
-    Glory MESP
-    <span class="gp-topbar__version">v0.1 · Design System</span>
-  </div>
+<header mespTopbar class="gp-topbar" version="v0.1 · Design System">
   <nav class="gp-topbar__nav" aria-label="Điều hướng preview">
     <a
       routerLink="/preview"

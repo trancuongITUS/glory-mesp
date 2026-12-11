@@ -1,0 +1,22 @@
+@if (sidebarId(); as id) {
+  <button
+    type="button"
+    class="topbar-toggle"
+    [attr.aria-controls]="id"
+    [attr.aria-expanded]="sidebarOpen()"
+    [attr.aria-label]="sidebarOpen() ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'"
+    (click)="sidebarToggle.emit()"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 5h18v14H3zM9 5v14" />
+    </svg>
+  </button>
+}
+<div class="gp-topbar__brand">
+  <span class="gp-topbar__brand-mark" aria-hidden="true"></span>
+  Glory MESP
+  @if (version(); as label) {
+    <span class="gp-topbar__version">{{ label }}</span>
+  }
+</div>
+<ng-content />

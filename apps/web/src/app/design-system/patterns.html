@@ -233,22 +233,15 @@
     <span class="gp-section__hint">Topbar + sidenav + content</span>
   </div>
 
-  <div class="glr-shell">
-    <div class="glr-shell__nav">
-      <div class="glr-shell__brand">
-        <span
-          style="
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            vertical-align: middle;
-            border-radius: 3px;
-            background: linear-gradient(135deg, var(--mesp-primary), var(--mesp-info));
-            margin-right: 6px;
-          "
-        ></span>
-        Glory MESP
-      </div>
+  <header
+    mespTopbar
+    class="gp-topbar--embedded"
+    sidebarId="sample-sidebar"
+    [sidebarOpen]="sampleSidebarOpen()"
+    (sidebarToggle)="sampleSidebarOpen.set(!sampleSidebarOpen())"
+  ></header>
+  <div class="glr-shell" [class.glr-shell--expanded]="sampleSidebarOpen()">
+    <div class="glr-shell__nav" id="sample-sidebar" [hidden]="!sampleSidebarOpen()">
       <div class="glr-shell__navitem">📋 Master Data</div>
       <div class="glr-shell__navitem">📦 Inventory</div>
       <div class="glr-shell__navitem">🛒 Sales &amp; PO</div>
