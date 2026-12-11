@@ -1,14 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TableModule } from 'primeng/table';
 import { RouterLink } from '@angular/router';
+import { Topbar } from '../layout/topbar';
 
 @Component({
   selector: 'mesp-patterns',
-  imports: [RouterLink, TableModule],
+  imports: [RouterLink, TableModule, Topbar],
   templateUrl: './patterns.html',
+  styleUrl: './patterns.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Patterns {
+  protected readonly sampleSidebarOpen = signal(false);
+
   protected readonly orders = [
     {
       code: 'WO-2026-00012',
