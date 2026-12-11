@@ -13,6 +13,7 @@
     "start": "npm run start --workspace mesp-web",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
-    "test": "npm run test --workspaces"
+    "test": "npm run test --workspaces",
+    "start:api": "npm run start:dev --workspace mesp-api"
   }
 }

@@ -1,0 +1,19 @@
+import type { DataSourceOptions } from 'typeorm';
+import type { Environment } from '../config/environment.js';
+import { Baseline1796947200000 } from './migrations/1796947200000-baseline.js';
+
+export function databaseOptions(environment: Environment): DataSourceOptions {
+  return {
+    type: 'postgres',
+    host: environment.POSTGRES_HOST,
+    port: environment.POSTGRES_PORT,
+    database: environment.POSTGRES_DB,
+    username: environment.POSTGRES_USER,
+    password: environment.POSTGRES_PASSWORD,
+    connectTimeoutMS: 3_000,
+    synchronize: false,
+    migrationsRun: false,
+    installExtensions: false,
+    migrations: [Baseline1796947200000],
+  };
+}
