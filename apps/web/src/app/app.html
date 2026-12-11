@@ -1,35 +1,5 @@
 <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Đến nội dung chính</a>
 <header mespTopbar class="gp-topbar" version="v0.1 · Design System">
-  <nav class="gp-topbar__nav" aria-label="Điều hướng preview">
-    <a
-      routerLink="/preview"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >Tổng quan</a
-    >
-    <a
-      routerLink="/preview/foundations"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >Foundations</a
-    >
-    <a
-      routerLink="/preview/components"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >Components</a
-    >
-    <a
-      routerLink="/preview/patterns"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >MES Patterns</a
-    >
-  </nav>
   <div class="gp-topbar__controls">
     <div class="gp-seg" data-theme-seg role="group" aria-label="Theme">
       <button type="button" (click)="setTheme('light')" [attr.aria-pressed]="theme() === 'light'">
@@ -62,6 +32,29 @@
         Dense
       </button>
     </div>
+    <button
+      #sidebarToggle
+      class="sidebar-toggle"
+      type="button"
+      aria-controls="preview-sidebar"
+      [attr.aria-expanded]="sidebarOpen()"
+      [attr.aria-label]="sidebarOpen() ? 'Đóng menu Preview' : 'Mở menu Preview'"
+      (click)="sidebarOpen.set(!sidebarOpen())"
+      (keydown.escape)="dismissSidebar($event, sidebarToggle)"
+    >
+      Menu
+    </button>
   </div>
+  <mesp-sidebar
+    id="preview-sidebar"
+    class="preview-sidebar"
+    label="Điều hướng preview"
+    [items]="previewLinks"
+    [class.is-open]="sidebarOpen()"
+    (selected)="selectSidebarItem($event, main, sidebarToggle)"
+    (dismissed)="dismissSidebar($event, sidebarToggle)"
+  />
 </header>
-<main #main id="main" tabindex="-1" class="gp-page"><router-outlet /></main>
+<div class="preview-layout">
+  <main #main id="main" tabindex="-1" class="gp-page"><router-outlet /></main>
+</div>

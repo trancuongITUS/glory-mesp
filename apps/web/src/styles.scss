@@ -103,9 +103,6 @@ button.gp-space {
   border-radius: var(--radius);
 }
 @media (max-width: 768px) {
-  .gp-topbar__nav {
-    flex-basis: 100%;
-  }
   .gp-grid-2,
   .gp-grid-3 {
     grid-template-columns: minmax(0, 1fr);

@@ -1,14 +1,15 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { Topbar } from './layout/topbar';
+import { Sidebar, SidebarItem } from './preview/sidebar';
 
 type Theme = 'light' | 'dark';
 type Density = 'comfortable' | 'compact' | 'dense';
 
 @Component({
   selector: 'mesp-root',
-  imports: [Topbar, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Topbar, Sidebar, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +18,13 @@ export class App {
   private readonly document = inject(DOCUMENT);
   protected readonly theme = signal<Theme>('light');
   protected readonly density = signal<Density>('comfortable');
+  protected readonly sidebarOpen = signal(false);
+  protected readonly previewLinks: readonly SidebarItem[] = [
+    { label: 'Tổng quan', route: '/preview' },
+    { label: 'Foundations', route: '/preview/foundations' },
+    { label: 'Components', route: '/preview/components' },
+    { label: 'MES Patterns', route: '/preview/patterns' },
+  ];
 
   constructor() {
     const theme = this.read('theme');
@@ -30,6 +38,38 @@ export class App {
     );
     this.applyDensity(density === 'compact' || density === 'dense' ? density : 'comfortable');
   }
+  protected selectSidebarItem(
+    event: MouseEvent,
+    main: HTMLElement,
+    toggle: HTMLButtonElement,
+  ): void {
+    if (
+      !this.sidebarOpen() ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+
+    this.sidebarOpen.set(false);
+    if (toggle.checkVisibility?.() !== false) {
+      main.focus({ preventScroll: true });
+    }
+  }
+
+  protected dismissSidebar(event: Event, toggle: HTMLButtonElement): void {
+    if (!this.sidebarOpen()) return;
+
+    this.sidebarOpen.set(false);
+    if (toggle.checkVisibility?.() !== false) {
+      event.preventDefault();
+      toggle.focus();
+    }
+  }
+
   protected setTheme(value: Theme) {
     this.applyTheme(value);
     this.store('theme', value);
