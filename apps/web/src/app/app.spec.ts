@@ -1,7 +1,6 @@
 import { provideRouter, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
-import { environment } from '../environments/environment';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -55,26 +54,5 @@ describe('Frontend shell', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(foundations.getAttribute('aria-current')).toBe('page');
     expect(document.activeElement).toBe(shell.querySelector('#main'));
-  });
-
-  it('toggles the backend URL with the PrimeNG button', async () => {
-    const fixture = TestBed.createComponent(App);
-    await TestBed.inject(Router).navigateByUrl('/preview/config');
-    await fixture.whenStable();
-
-    const shell = fixture.nativeElement as HTMLElement;
-    const button = shell.querySelector<HTMLButtonElement>('button[pButton]')!;
-    const config = shell.querySelector<HTMLElement>('#backend-config')!;
-
-    expect(config.hidden).toBe(true);
-    button.click();
-    await fixture.whenStable();
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(config.hidden).toBe(false);
-    expect(config.querySelector('code')?.textContent).toBe(environment.apiBaseUrl);
-
-    button.click();
-    await fixture.whenStable();
-    expect(config.hidden).toBe(true);
   });
 });

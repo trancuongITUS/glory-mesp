@@ -22,11 +22,6 @@ export const routes: Routes = [
     title: 'Components | Glory MESP',
     loadComponent: () => import('./design-system/components').then((page) => page.Components),
   },
-  {
-    path: 'preview/config',
-    title: 'Cấu hình backend | Glory MESP',
-    loadComponent: () => import('./preview/preview').then((page) => page.Preview),
-  },
   { path: 'design-system', pathMatch: 'full', redirectTo: 'preview' },
   { path: '**', redirectTo: 'preview' },
 ];

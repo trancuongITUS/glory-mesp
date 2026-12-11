@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Topbar } from './layout/topbar';
-import { Sidebar, SidebarItem } from './preview/sidebar';
+import { Sidebar, SidebarItem } from './layout/sidebar';
 
 type Theme = 'light' | 'dark';
 type Density = 'comfortable' | 'compact' | 'dense';
