@@ -95,31 +95,6 @@ a:hover {
   background: var(--mesp-surface-sunken);
   border: 1px solid var(--mesp-border);
 }
-.gp-topbar__nav {
-  display: flex;
-  gap: var(--space-1);
-  margin-left: var(--space-6);
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-}
-.gp-topbar__nav a {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--mesp-fg-muted);
-  white-space: nowrap;
-}
-.gp-topbar__nav a:hover {
-  background: var(--mesp-surface-hover);
-  text-decoration: none;
-  color: var(--mesp-fg);
-}
-.gp-topbar__nav a[aria-current='page'] {
-  background: var(--mesp-primary-soft);
-  color: var(--mesp-link);
-}
 .gp-topbar__controls {
   display: flex;
   align-items: center;
@@ -1088,11 +1063,6 @@ code,
     flex-wrap: wrap;
     height: auto;
     padding-block: var(--space-2);
-  }
-  .gp-topbar__nav {
-    margin-left: 0;
-    order: 3;
-    width: 100%;
   }
   .gp-scale__row {
     grid-template-columns: repeat(6, 1fr);

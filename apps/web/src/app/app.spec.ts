@@ -25,6 +25,38 @@ describe('Frontend shell', () => {
     expect(shell.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
   });
 
+  it('dismisses the sidebar with Escape and after following a link', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/preview');
+    await fixture.whenStable();
+
+    const shell = fixture.nativeElement as HTMLElement;
+    const sidebar = shell.querySelector('#preview-sidebar')!;
+    const toggle = shell.querySelector<HTMLButtonElement>('[aria-controls="preview-sidebar"]')!;
+    const foundations = sidebar.querySelector<HTMLAnchorElement>('a[href="/preview/foundations"]')!;
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(sidebar.classList.contains('is-open')).toBe(true);
+
+    foundations.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+
+    toggle.click();
+    await fixture.whenStable();
+    foundations.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/preview/foundations');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(foundations.getAttribute('aria-current')).toBe('page');
+    expect(document.activeElement).toBe(shell.querySelector('#main'));
+  });
+
   it('toggles the backend URL with the PrimeNG button', async () => {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl('/preview/config');
