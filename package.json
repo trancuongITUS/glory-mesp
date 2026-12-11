@@ -1,0 +1,12 @@
+{
+  "name": "glory-mesp",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "packageManager": "npm@11.19.0",
+  "engines": {
+    "node": "^24.21.0",
+    "npm": "^11.19.0"
+  }
+}
