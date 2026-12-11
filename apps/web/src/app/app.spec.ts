@@ -21,13 +21,13 @@ describe('Frontend shell', () => {
 
     const shell = fixture.nativeElement as HTMLElement;
     expect(router.url).toBe('/preview');
-    expect(shell.querySelector('main h1')?.textContent).toBe('Trang mẫu giao diện');
+    expect(shell.querySelector('main h1')?.textContent).toBe('Design System Preview');
     expect(shell.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
   });
 
   it('toggles the backend URL with the PrimeNG button', async () => {
     const fixture = TestBed.createComponent(App);
-    await TestBed.inject(Router).navigateByUrl('/preview');
+    await TestBed.inject(Router).navigateByUrl('/preview/config');
     await fixture.whenStable();
 
     const shell = fixture.nativeElement as HTMLElement;

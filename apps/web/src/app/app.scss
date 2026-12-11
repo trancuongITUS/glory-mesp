@@ -1,39 +1,11 @@
-.shell-width {
-  inline-size: min(100% - 2rem, 68rem);
-  margin-inline: auto;
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -10rem;
 }
-
-.shell-header {
-  background: var(--p-content-background);
-  border-block-end: 1px solid var(--p-content-border-color);
-}
-
-.header-content {
-  display: flex;
-  min-block-size: 4rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.wordmark {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0.625rem 0.875rem;
-  color: var(--p-text-color);
-  border-radius: 0.5rem;
-}
-
-nav a.active {
-  background: var(--p-highlight-background);
-  color: var(--p-highlight-color);
-  font-weight: 600;
-}
-
-main {
-  padding-block: clamp(2rem, 6vw, 4.5rem);
+.skip:focus {
+  top: 0.25rem;
+  z-index: var(--z-tooltip);
+  padding: var(--space-2);
+  background: var(--mesp-surface);
 }

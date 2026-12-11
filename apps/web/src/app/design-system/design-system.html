@@ -1,0 +1,198 @@
+<section class="gp-page__intro">
+  <h1 class="gp-page__title">Design System Preview</h1>
+  <p class="gp-page__subtitle">
+    Bốn trang mẫu dùng chung token với ứng dụng Angular và PrimeNG. Xem quy chuẩn tại
+    <a [href]="specUrl">MASTER.md</a>. Toggle theme/density ở góc phải sẽ đồng bộ giữa
+    các trang.
+  </p>
+</section>
+
+<section class="gp-section">
+  <div class="gp-section__head">
+    <span class="gp-section__num">01</span>
+    <h2 class="gp-section__title">Demos</h2>
+    <span class="gp-section__hint">3 trang</span>
+  </div>
+
+  <div class="gp-grid-2">
+    <a
+      routerLink="/preview/foundations"
+      class="gp-panel"
+      style="text-decoration: none; display: block"
+    >
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        FOUNDATIONS
+      </div>
+      <div
+        style="
+          font-size: var(--text-lg);
+          font-weight: 600;
+          color: var(--mesp-fg);
+          margin-bottom: var(--space-2);
+        "
+      >
+        Color · Typography · Spacing
+      </div>
+      <div style="color: var(--mesp-fg-muted); font-size: var(--text-sm)">
+        6 color scales (66 stops), semantic tokens (40+), type scale, spacing 4-pt, radius, shadows,
+        motion. Click vào swatch để copy giá trị.
+      </div>
+    </a>
+
+    <a
+      routerLink="/preview/components"
+      class="gp-panel"
+      style="text-decoration: none; display: block"
+    >
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        COMPONENTS
+      </div>
+      <div
+        style="
+          font-size: var(--text-lg);
+          font-weight: 600;
+          color: var(--mesp-fg);
+          margin-bottom: var(--space-2);
+        "
+      >
+        Buttons · Inputs · Badges · Cards
+      </div>
+      <div style="color: var(--mesp-fg-muted); font-size: var(--text-sm)">
+        Buttons (4 variants × 3 sizes × 4 states), inputs (default/error/disabled), status badges,
+        work-order state pills, KPI card, modal preview, toasts.
+      </div>
+    </a>
+
+    <a
+      routerLink="/preview/patterns"
+      class="gp-panel"
+      style="text-decoration: none; display: block"
+    >
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        MES PATTERNS
+      </div>
+      <div
+        style="
+          font-size: var(--text-lg);
+          font-weight: 600;
+          color: var(--mesp-fg);
+          margin-bottom: var(--space-2);
+        "
+      >
+        Work-order Table · Dashboard · Shell
+      </div>
+      <div style="color: var(--mesp-fg-muted); font-size: var(--text-sm)">
+        Bảng lệnh sản xuất với realistic VN data, KPI dashboard, shell layout (topbar + sidenav),
+        gantt-style row, locale numbers.
+      </div>
+    </a>
+
+    <div class="gp-panel">
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        SPEC
+      </div>
+      <div
+        style="
+          font-size: var(--text-lg);
+          font-weight: 600;
+          color: var(--mesp-fg);
+          margin-bottom: var(--space-2);
+        "
+      >
+        MASTER.md
+      </div>
+      <div
+        style="
+          color: var(--mesp-fg-muted);
+          font-size: var(--text-sm);
+          margin-bottom: var(--space-3);
+        "
+      >
+        Source-of-truth doc (15 sections) cho mọi quyết định visual + interaction. Khi code và doc
+        bất đồng, sửa code hoặc update doc — không bao giờ để cả hai cùng trôi.
+      </div>
+      <a [href]="specUrl" class="glr-btn glr-btn--secondary glr-btn--sm"> Mở spec → </a>
+    </div>
+  </div>
+</section>
+
+<section class="gp-section">
+  <div class="gp-section__head">
+    <span class="gp-section__num">02</span>
+    <h2 class="gp-section__title">Cách dùng</h2>
+  </div>
+  <div class="gp-panel">
+    <ol style="margin: 0; padding-left: 20px; line-height: 1.7; font-size: var(--text-sm)">
+      <li>Mở <code>/preview</code> trong ứng dụng Angular.</li>
+      <li>
+        Toggle <strong>Light/Dark</strong> ở topbar — tất cả tokens dark mode được apply real-time,
+        lưu vào <code>localStorage</code> nên giữ nguyên khi chuyển trang.
+      </li>
+      <li>
+        Toggle <strong>Comfy/Compact/Dense</strong> để xem table/button/input co giãn theo density
+        mode (đồng bộ với <code>html.density-*</code> trong <code>tokens.css</code>).
+      </li>
+      <li>
+        Click vào bất kỳ swatch hay token row nào ở trang Foundations để copy giá trị (<code
+          >#hex</code
+        >
+        hoặc <code>--token-name</code>).
+      </li>
+      <li>
+        Reduced-motion được tôn trọng — nếu OS có
+        <code>prefers-reduced-motion: reduce</code>, mọi animation trong demo sẽ tắt.
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="gp-section">
+  <div class="gp-section__head">
+    <span class="gp-section__num">03</span>
+    <h2 class="gp-section__title">Trạng thái hiện tại</h2>
+  </div>
+  <div class="gp-panel">
+    <div style="display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3)">
+      <span class="glr-badge glr-badge--completed">
+        <span class="glr-badge__dot"></span> Tokens locked
+      </span>
+      <span class="glr-badge glr-badge--released">
+        <span class="glr-badge__dot"></span> Light/Dark verified
+      </span>
+      <a routerLink="/preview/config">Cấu hình backend</a>
+    </div>
+  </div>
+</section>
+
+<footer class="gp-foot">
+  <span>Glory MESP · ERP-lite + APS + MES cho VN SME discrete manufacturing</span>
+  <span>Design System v0.1</span>
+</footer>

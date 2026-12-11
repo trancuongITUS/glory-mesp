@@ -1,0 +1,338 @@
+/* Canonical MESP primitives and semantic roles. */
+:root {
+  /* ── Slate ─────────────────────────────────────────────────────────────── */
+  --slate-0: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
+
+  /* ── Blue ──────────────────────────────────────────────────────────────── */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+  --blue-950: #172554;
+
+  /* ── Amber ─────────────────────────────────────────────────────────────── */
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-300: #fcd34d;
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --amber-700: #b45309;
+  --amber-800: #92400e;
+  --amber-900: #78350f;
+  --amber-950: #451a03;
+
+  /* ── Emerald ───────────────────────────────────────────────────────────── */
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-200: #a7f3d0;
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065f46;
+  --emerald-900: #064e3b;
+  --emerald-950: #022c22;
+
+  /* ── Red ───────────────────────────────────────────────────────────────── */
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-200: #fecaca;
+  --red-300: #fca5a5;
+  --red-400: #f87171;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+  --red-800: #991b1b;
+  --red-900: #7f1d1d;
+  --red-950: #450a0a;
+
+  /* ── Cyan ──────────────────────────────────────────────────────────────── */
+  --cyan-50: #ecfeff;
+  --cyan-100: #cffafe;
+  --cyan-200: #a5f3fc;
+  --cyan-300: #67e8f9;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --cyan-600: #0891b2;
+  --cyan-700: #0e7490;
+  --cyan-800: #155e75;
+  --cyan-900: #164e63;
+  --cyan-950: #083344;
+
+  /* ── Type stacks ───────────────────────────────────────────────────────── */
+  --font-ui:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* ── Type scale ────────────────────────────────────────────────────────── */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* ── Line heights ──────────────────────────────────────────────────────── */
+  --leading-tight: 1.2;
+  --leading-snug: 1.3;
+  --leading-normal: 1.4;
+  --leading-relaxed: 1.5;
+  --leading-loose: 1.75;
+
+  /* ── Spacing (4-pt) ────────────────────────────────────────────────────── */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0_5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1_5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ── Radius ────────────────────────────────────────────────────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* ── Elevation ─────────────────────────────────────────────────────────── */
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-3: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-4: 0 16px 48px rgba(15, 23, 42, 0.18);
+
+  /* ── Motion ────────────────────────────────────────────────────────────── */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Z-index ───────────────────────────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-modal: 100;
+  --z-popover: 200;
+  --z-toast: 300;
+  --z-tooltip: 400;
+
+  /* ──────────────────────────────────────────────────────────────────────── */
+  /* SEMANTIC                                                                  */
+  /* ──────────────────────────────────────────────────────────────────────── */
+
+  --mesp-bg: var(--slate-50);
+  --mesp-surface: var(--slate-0);
+  --mesp-surface-raised: var(--slate-0);
+  --mesp-surface-sunken: var(--slate-100);
+  --mesp-surface-hover: var(--slate-100);
+
+  --mesp-fg: var(--slate-900);
+  --mesp-fg-muted: var(--slate-600);
+  --mesp-fg-subtle: var(--slate-500);
+  --mesp-fg-disabled: var(--slate-400);
+  --mesp-fg-inverse: var(--slate-0);
+
+  --mesp-border: var(--slate-200);
+  --mesp-border-strong: var(--slate-300);
+  --mesp-border-subtle: var(--slate-100);
+  --mesp-border-focus: var(--blue-500);
+
+  --mesp-primary: var(--blue-600);
+  --mesp-primary-hover: var(--blue-700);
+  --mesp-primary-active: var(--blue-800);
+  --mesp-primary-soft: var(--blue-50);
+  --mesp-primary-soft-hover: var(--blue-100);
+  --mesp-on-primary: var(--slate-0);
+
+  --mesp-accent: var(--amber-600);
+  --mesp-accent-hover: var(--amber-700);
+  --mesp-accent-soft: var(--amber-50);
+  --mesp-on-accent: var(--slate-0);
+
+  --mesp-success: var(--emerald-600);
+  --mesp-success-hover: var(--emerald-700);
+  --mesp-success-soft: var(--emerald-50);
+  --mesp-on-success: var(--slate-0);
+
+  --mesp-warning: var(--amber-600);
+  --mesp-warning-hover: var(--amber-700);
+  --mesp-warning-soft: var(--amber-50);
+  --mesp-on-warning: var(--slate-0);
+
+  --mesp-danger: var(--red-600);
+  --mesp-danger-hover: var(--red-700);
+  --mesp-danger-soft: var(--red-50);
+  --mesp-on-danger: var(--slate-0);
+
+  --mesp-info: var(--cyan-600);
+  --mesp-info-hover: var(--cyan-700);
+  --mesp-info-soft: var(--cyan-50);
+  --mesp-on-info: var(--slate-0);
+
+  --mesp-state-planned: var(--cyan-600);
+  --mesp-state-planned-soft: var(--cyan-50);
+  --mesp-state-released: var(--blue-600);
+  --mesp-state-released-soft: var(--blue-50);
+  --mesp-state-in-progress: var(--amber-600);
+  --mesp-state-in-progress-soft: var(--amber-50);
+  --mesp-state-paused: var(--slate-500);
+  --mesp-state-paused-soft: var(--slate-100);
+  --mesp-state-completed: var(--emerald-600);
+  --mesp-state-completed-soft: var(--emerald-50);
+  --mesp-state-cancelled: var(--red-600);
+  --mesp-state-cancelled-soft: var(--red-50);
+
+  --mesp-topbar-height: 56px;
+  --mesp-sidenav-width: 240px;
+  --mesp-sidenav-width-collapsed: 64px;
+  --mesp-page-padding-x: var(--space-6);
+  --mesp-page-padding-y: var(--space-4);
+
+  --mesp-row-height: 40px;
+  --mesp-input-height: 36px;
+  --mesp-button-height: 36px;
+  --mesp-control-padding-x: var(--space-3);
+
+  --mesp-focus-outline: 2px solid var(--mesp-border-focus);
+  --mesp-focus-offset: 2px;
+}
+
+/* ── Dark mode ───────────────────────────────────────────────────────────── */
+html.dark {
+  --mesp-bg: var(--slate-950);
+  --mesp-surface: var(--slate-900);
+  --mesp-surface-raised: var(--slate-800);
+  --mesp-surface-sunken: var(--slate-950);
+  --mesp-surface-hover: var(--slate-800);
+
+  --mesp-fg: var(--slate-100);
+  --mesp-fg-muted: var(--slate-300);
+  --mesp-fg-subtle: var(--slate-400);
+  --mesp-fg-disabled: var(--slate-600);
+  --mesp-fg-inverse: var(--slate-900);
+
+  --mesp-border: var(--slate-800);
+  --mesp-border-strong: var(--slate-700);
+  --mesp-border-subtle: var(--slate-800);
+  --mesp-border-focus: var(--blue-400);
+
+  --mesp-primary: var(--blue-500);
+  --mesp-primary-hover: var(--blue-400);
+  --mesp-primary-active: var(--blue-300);
+  --mesp-primary-soft: rgba(37, 99, 235, 0.16);
+  --mesp-primary-soft-hover: rgba(37, 99, 235, 0.24);
+
+  --mesp-accent: var(--amber-500);
+  --mesp-accent-hover: var(--amber-400);
+  --mesp-accent-soft: rgba(217, 119, 6, 0.18);
+
+  --mesp-success: var(--emerald-400);
+  --mesp-success-hover: var(--emerald-300);
+  --mesp-success-soft: rgba(5, 150, 105, 0.18);
+
+  --mesp-warning: var(--amber-400);
+  --mesp-warning-hover: var(--amber-300);
+  --mesp-warning-soft: rgba(217, 119, 6, 0.18);
+
+  --mesp-danger: var(--red-400);
+  --mesp-danger-hover: var(--red-300);
+  --mesp-danger-soft: rgba(220, 38, 38, 0.2);
+
+  --mesp-info: var(--cyan-400);
+  --mesp-info-hover: var(--cyan-300);
+  --mesp-info-soft: rgba(8, 145, 178, 0.2);
+
+  --mesp-state-planned: var(--cyan-400);
+  --mesp-state-planned-soft: rgba(8, 145, 178, 0.18);
+  --mesp-state-released: var(--blue-400);
+  --mesp-state-released-soft: rgba(37, 99, 235, 0.18);
+  --mesp-state-in-progress: var(--amber-400);
+  --mesp-state-in-progress-soft: rgba(217, 119, 6, 0.18);
+  --mesp-state-paused: var(--slate-400);
+  --mesp-state-paused-soft: rgba(100, 116, 139, 0.2);
+  --mesp-state-completed: var(--emerald-400);
+  --mesp-state-completed-soft: rgba(5, 150, 105, 0.18);
+  --mesp-state-cancelled: var(--red-400);
+  --mesp-state-cancelled-soft: rgba(220, 38, 38, 0.2);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-4: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* ── Density modes ───────────────────────────────────────────────────────── */
+html.density-compact {
+  --mesp-row-height: 36px;
+  --mesp-input-height: 32px;
+  --mesp-button-height: 32px;
+  --mesp-control-padding-x: var(--space-2);
+}
+
+html.density-dense {
+  --mesp-row-height: 32px;
+  --mesp-input-height: 28px;
+  --mesp-button-height: 28px;
+  --mesp-control-padding-x: var(--space-2);
+}
+
+/* Text on tinted surfaces is distinct from the status dot or solid fill. */
+:root {
+  --mesp-success-text: var(--emerald-800);
+  --mesp-info-text: var(--cyan-800);
+  --mesp-danger-text: var(--red-800);
+  --mesp-warning-text: var(--amber-800);
+  --mesp-state-planned-text: var(--mesp-info-text);
+  --mesp-state-released-text: var(--mesp-link);
+  --mesp-state-in-progress-text: var(--mesp-warning-text);
+  --mesp-state-completed-text: var(--mesp-success-text);
+  --mesp-state-paused-text: var(--mesp-fg-muted);
+  --mesp-state-cancelled-text: var(--mesp-danger-text);
+  --mesp-link: var(--mesp-primary);
+  --mesp-button-primary-text: var(--mesp-on-primary);
+  --mesp-button-danger-text: var(--mesp-on-danger);
+}
+html.dark {
+  --mesp-link: var(--blue-400);
+  --mesp-success-text: var(--mesp-success);
+  --mesp-warning-text: var(--mesp-warning);
+  --mesp-danger-text: var(--mesp-danger);
+  --mesp-info-text: var(--mesp-info);
+  --mesp-button-primary-text: var(--slate-950);
+  --mesp-button-danger-text: var(--slate-950);
+}

@@ -1,12 +1,72 @@
-<header class="shell-header">
-  <div class="shell-width header-content">
-    <span class="wordmark">Glory MESP</span>
-    <nav aria-label="Điều hướng chính">
-      <a routerLink="/preview" routerLinkActive="active" ariaCurrentWhenActive="page">Trang mẫu</a>
-    </nav>
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Đến nội dung chính</a>
+<header class="gp-topbar">
+  <div class="gp-topbar__brand">
+    <span class="gp-topbar__brand-mark"></span>
+    Glory MESP
+    <span class="gp-topbar__version">v0.1 · Design System</span>
+  </div>
+  <nav class="gp-topbar__nav" aria-label="Điều hướng preview">
+    <a
+      routerLink="/preview"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Tổng quan</a
+    >
+    <a
+      routerLink="/preview/foundations"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Foundations</a
+    >
+    <a
+      routerLink="/preview/components"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Components</a
+    >
+    <a
+      routerLink="/preview/patterns"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >MES Patterns</a
+    >
+  </nav>
+  <div class="gp-topbar__controls">
+    <div class="gp-seg" data-theme-seg role="group" aria-label="Theme">
+      <button type="button" (click)="setTheme('light')" [attr.aria-pressed]="theme() === 'light'">
+        Light
+      </button>
+      <button type="button" (click)="setTheme('dark')" [attr.aria-pressed]="theme() === 'dark'">
+        Dark
+      </button>
+    </div>
+    <div class="gp-seg" data-density-seg role="group" aria-label="Density">
+      <button
+        type="button"
+        (click)="setDensity('comfortable')"
+        [attr.aria-pressed]="density() === 'comfortable'"
+      >
+        Comfy
+      </button>
+      <button
+        type="button"
+        (click)="setDensity('compact')"
+        [attr.aria-pressed]="density() === 'compact'"
+      >
+        Compact
+      </button>
+      <button
+        type="button"
+        (click)="setDensity('dense')"
+        [attr.aria-pressed]="density() === 'dense'"
+      >
+        Dense
+      </button>
+    </div>
   </div>
 </header>
-
-<main class="shell-width">
-  <router-outlet />
-</main>
+<main #main id="main" tabindex="-1" class="gp-page"><router-outlet /></main>

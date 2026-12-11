@@ -1,0 +1,465 @@
+<section class="gp-page__intro">
+  <h1 class="gp-page__title">Components</h1>
+  <p class="gp-page__subtitle">
+    Reusable building blocks. Buttons, inputs, badges, status pills, cards, KPI, modal, toasts.
+    Toggle density để xem button/input co giãn theo. Spec:
+    <a [href]="specUrl">MASTER.md §7</a>.
+  </p>
+</section>
+
+<!-- ── 1. Buttons ─────────────────────────────────────────────────── -->
+<section class="gp-section" id="buttons">
+  <div class="gp-section__head">
+    <span class="gp-section__num">01</span>
+    <h2 class="gp-section__title">Buttons</h2>
+    <span class="gp-section__hint">4 variants · 3 sizes · 4 states</span>
+  </div>
+
+  <div class="gp-panel">
+    <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      Variants (mặc định)
+    </h3>
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4)">
+      <button pButton type="button">Lưu thay đổi</button>
+      <button pButton type="button" severity="secondary">Hủy</button>
+      <button pButton type="button" variant="text">Xem chi tiết</button>
+      <button pButton type="button" severity="danger" (click)="confirmVisible.set(true)">
+        Xóa lệnh sản xuất
+      </button>
+    </div>
+
+    <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      Sizes
+    </h3>
+    <div
+      style="
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: var(--space-4);
+      "
+    >
+      <button pButton type="button" size="small">Small</button>
+      <button pButton type="button">Default</button>
+      <button pButton type="button" size="large">Large (touch)</button>
+      <span class="gp-hint">Touch UI (P6 shop floor) phải dùng Large + density comfortable</span>
+    </div>
+
+    <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      States
+    </h3>
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap">
+      <button pButton type="button">Default</button>
+      <button pButton type="button" style="background: var(--mesp-primary-hover)">
+        :hover (forced)
+      </button>
+      <button pButton type="button" disabled>Disabled</button>
+      <button pButton type="button" disabled>
+        <span
+          style="
+            width: 12px;
+            height: 12px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 0.8s linear infinite;
+          "
+        ></span>
+        Đang xử lý…
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. Inputs ──────────────────────────────────────────────────── -->
+<section class="gp-section" id="inputs">
+  <div class="gp-section__head">
+    <span class="gp-section__num">02</span>
+    <h2 class="gp-section__title">Inputs &amp; forms</h2>
+    <span class="gp-section__hint">font-size 16 px tránh iOS auto-zoom</span>
+  </div>
+
+  <div class="gp-grid-2">
+    <div class="gp-panel">
+      <h3
+        style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)"
+      >
+        Default · helper · required
+      </h3>
+
+      <label class="glr-field">
+        <span class="glr-field__label">
+          Mã sản phẩm <span class="glr-field__required">*</span>
+        </span>
+        <input pInputText required type="text" value="SKU-VN-A523-Đ" />
+        <span class="glr-field__hint"
+          >Định dạng: SKU-XX-XXXX-X (regex: <code>[A-Z]+-[A-Z]&#123;2&#125;-[A-Z0-9]+</code>)</span
+        >
+      </label>
+
+      <label class="glr-field">
+        <span class="glr-field__label">Tên sản phẩm</span>
+        <input pInputText type="text" placeholder="VD: Bảng mạch điều khiển v2.1" />
+      </label>
+
+      <label class="glr-field">
+        <span class="glr-field__label">Email khách hàng</span>
+        <input pInputText type="email" placeholder="contact&#64;example.vn" />
+        <span class="glr-field__hint">Bắt đầu với 16 px size để mobile keyboard không zoom</span>
+      </label>
+    </div>
+
+    <div class="gp-panel">
+      <h3
+        style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)"
+      >
+        Error · disabled · focus
+      </h3>
+
+      <label class="glr-field">
+        <span class="glr-field__label">
+          Số lượng kế hoạch <span class="glr-field__required">*</span>
+        </span>
+        <input
+          pInputText
+          [invalid]="true"
+          aria-invalid="true"
+          aria-describedby="quantity-error"
+          required
+          type="number"
+          value="-50"
+        />
+        <span class="glr-field__error" id="quantity-error">
+          Số lượng phải lớn hơn 0. Hệ thống không cho phép giá trị âm.
+        </span>
+      </label>
+
+      <label class="glr-field">
+        <span class="glr-field__label">Khách hàng</span>
+        <input pInputText type="text" value="Công ty TNHH Sài Gòn Precision" disabled />
+        <span class="glr-field__hint">Read-only sau khi lệnh đã phát hành</span>
+      </label>
+
+      <label class="glr-field">
+        <span class="glr-field__label">Click vào input dưới để xem focus ring</span>
+        <input pInputText type="text" placeholder="Tab để focus, hoặc click" />
+      </label>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. Status badges ───────────────────────────────────────────── -->
+<section class="gp-section" id="badges">
+  <div class="gp-section__head">
+    <span class="gp-section__num">03</span>
+    <h2 class="gp-section__title">Status badges &amp; state pills</h2>
+    <span class="gp-section__hint">Color + dot + label · không bao giờ chỉ color</span>
+  </div>
+
+  <div class="gp-panel">
+    <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      Generic status
+    </h3>
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4)">
+      <span class="glr-badge glr-badge--success">
+        <span class="glr-badge__dot"></span> Healthy
+      </span>
+      <span class="glr-badge glr-badge--info"> <span class="glr-badge__dot"></span> Info </span>
+      <span class="glr-badge glr-badge--warning">
+        <span class="glr-badge__dot"></span> At-risk
+      </span>
+      <span class="glr-badge glr-badge--danger"> <span class="glr-badge__dot"></span> Failed </span>
+    </div>
+
+    <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      Work-order lifecycle (MES core)
+    </h3>
+    <div style="display: flex; gap: var(--space-2); flex-wrap: wrap">
+      <span class="glr-badge glr-badge--planned">
+        <span class="glr-badge__dot"></span> Đã lên kế hoạch
+      </span>
+      <span class="glr-badge glr-badge--released">
+        <span class="glr-badge__dot"></span> Đã phát hành
+      </span>
+      <span class="glr-badge glr-badge--in-progress">
+        <span class="glr-badge__dot"></span> Đang sản xuất
+      </span>
+      <span class="glr-badge glr-badge--paused">
+        <span class="glr-badge__dot"></span> Tạm dừng
+      </span>
+      <span class="glr-badge glr-badge--completed">
+        <span class="glr-badge__dot"></span> Hoàn thành
+      </span>
+      <span class="glr-badge glr-badge--cancelled">
+        <span class="glr-badge__dot"></span> Đã hủy
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- ── 4. Cards & KPI ─────────────────────────────────────────────── -->
+<section class="gp-section" id="cards">
+  <div class="gp-section__head">
+    <span class="gp-section__num">04</span>
+    <h2 class="gp-section__title">Cards &amp; KPI</h2>
+  </div>
+
+  <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+    KPI cards (dashboard)
+  </h3>
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    "
+  >
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">On-time delivery</span>
+      <span class="glr-kpi__value">94,7%</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--up">↑ 2,3%</span>
+        so với tuần trước
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Lệnh đang sản xuất</span>
+      <span class="glr-kpi__value">47</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--up">↑ 5</span>
+        từ ca trước
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Tỉ lệ phế</span>
+      <span class="glr-kpi__value">1,82%</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--down">↓ 0,4%</span>
+        so với tháng 4
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Hiệu suất máy</span>
+      <span class="glr-kpi__value">78,2%</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--down">↓ 1,1%</span>
+        cần kiểm tra Máy CNC-03
+      </span>
+    </div>
+  </div>
+
+  <h3 style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+    Generic card
+  </h3>
+  <div class="gp-grid-2">
+    <div class="glr-card">
+      <div class="glr-card__head">
+        <h3 class="glr-card__title">Thông tin lệnh sản xuất</h3>
+        <button pButton type="button" variant="text" size="small">Chỉnh sửa</button>
+      </div>
+      <div class="glr-card__body">
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+          "
+        >
+          <span style="color: var(--mesp-fg-muted)">Mã lệnh</span>
+          <span class="mono" style="font-family: var(--font-mono)">WO-2026-00012</span>
+          <span style="color: var(--mesp-fg-muted)">Sản phẩm</span>
+          <span>Bảng mạch v2.1</span>
+          <span style="color: var(--mesp-fg-muted)">Số lượng</span>
+          <span style="font-variant-numeric: tabular-nums">1.500 cái</span>
+          <span style="color: var(--mesp-fg-muted)">Khách hàng</span>
+          <span>Công ty TNHH Sài Gòn Precision</span>
+          <span style="color: var(--mesp-fg-muted)">Trạng thái</span>
+          <span>
+            <span class="glr-badge glr-badge--in-progress">
+              <span class="glr-badge__dot"></span> Đang sản xuất
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glr-card">
+      <div class="glr-card__head">
+        <h3 class="glr-card__title">Card có hoạt động</h3>
+      </div>
+      <div class="glr-card__body" style="font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+        <p style="margin: 0 0 var(--space-2)">
+          Cards là pattern chính cho grouping nội dung. Border carry hierarchy, không dùng shadow
+          trừ khi card "float" (popover, dropdown).
+        </p>
+        <p style="margin: 0">
+          Padding mặc định <code>--space-4</code>. Title size <code>--text-md</code>
+          weight 600.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 5. Modal preview ───────────────────────────────────────────── -->
+<section class="gp-section" id="modal">
+  <div class="gp-section__head">
+    <span class="gp-section__num">05</span>
+    <h2 class="gp-section__title">Modal &amp; confirm</h2>
+    <span class="gp-section__hint">Render inline để dễ kiểm tra</span>
+  </div>
+
+  <div class="glr-modal-preview">
+    <div class="glr-modal" role="dialog" aria-labelledby="m-title">
+      <div class="glr-modal__head">
+        <h2 class="glr-modal__title" id="m-title">Xác nhận xóa lệnh sản xuất</h2>
+      </div>
+      <div class="glr-modal__body">
+        Bạn sắp xóa lệnh <strong>WO-2026-00012</strong> (Bảng mạch v2.1, 1.500 cái). Hành động này
+        không thể hoàn tác — toàn bộ tiến độ và phân công lao động cho lệnh này sẽ bị xóa.
+      </div>
+      <div class="glr-modal__foot">
+        <button pButton type="button" severity="secondary">Hủy</button>
+        <button pButton type="button" severity="danger" (click)="confirmVisible.set(true)">
+          Xóa lệnh sản xuất
+        </button>
+      </div>
+    </div>
+  </div>
+  <p style="margin: var(--space-3) 0 0; color: var(--mesp-fg-muted); font-size: var(--text-xs)">
+    Confirm dialog quan trọng: nút primary phải dùng động từ rõ ràng (<code>Xóa lệnh sản xuất</code
+    >), không phải <code>OK</code> hay <code>Xác nhận</code>.
+  </p>
+</section>
+
+<!-- ── 6. Toasts ──────────────────────────────────────────────────── -->
+<section class="gp-section" id="toasts">
+  <div class="gp-section__head">
+    <span class="gp-section__num">06</span>
+    <h2 class="gp-section__title">Toasts</h2>
+    <span class="gp-section__hint">aria-live polite (info/success), role=alert (error)</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 460px">
+    <div class="glr-toast glr-toast--success" role="status">
+      <span class="glr-toast__icon">✓</span>
+      <div class="glr-toast__body">
+        <p class="glr-toast__title">Lệnh đã được lưu</p>
+        <p class="glr-toast__msg">WO-2026-00012 đã được phát hành tới phân xưởng A.</p>
+      </div>
+    </div>
+    <div class="glr-toast" role="status">
+      <span class="glr-toast__icon">i</span>
+      <div class="glr-toast__body">
+        <p class="glr-toast__title">Hoạch định đang chạy</p>
+        <p class="glr-toast__msg">Solver CP-SAT xử lý 2.180 thao tác. Ước tính 1,8 giây.</p>
+      </div>
+    </div>
+    <div class="glr-toast glr-toast--warning" role="status">
+      <span class="glr-toast__icon">!</span>
+      <div class="glr-toast__body">
+        <p class="glr-toast__title">Cảnh báo capacity</p>
+        <p class="glr-toast__msg">Máy CNC-03 đã vượt 95% tải tuần này. Cân nhắc reschedule.</p>
+      </div>
+    </div>
+    <div class="glr-toast glr-toast--danger" role="alert">
+      <span class="glr-toast__icon">✕</span>
+      <div class="glr-toast__body">
+        <p class="glr-toast__title">Không kết nối được tới worker</p>
+        <p class="glr-toast__msg">
+          Job queue Redis trả lỗi ETIMEDOUT. Liên hệ admin nếu lỗi kéo dài.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 7. Density side-by-side ────────────────────────────────────── -->
+<section class="gp-section" id="density">
+  <div class="gp-section__head">
+    <span class="gp-section__num">07</span>
+    <h2 class="gp-section__title">Density</h2>
+    <span class="gp-section__hint">Toggle ở topbar để so sánh</span>
+  </div>
+
+  <div class="gp-panel">
+    <p style="margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+      Cùng một component, 3 density modes. Touch UI (P6 shop floor tablets)
+      <strong>phải</strong> dùng <code>comfortable</code> và nút Large để đạt vùng chạm 44 px.
+    </p>
+    <table style="width: 100%; border-collapse: collapse; font-size: var(--text-sm)">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--mesp-border)">
+          <th style="text-align: left; padding: var(--space-2)">Mode</th>
+          <th style="text-align: left; padding: var(--space-2)">Row</th>
+          <th style="text-align: left; padding: var(--space-2)">Input</th>
+          <th style="text-align: left; padding: var(--space-2)">Button</th>
+          <th style="text-align: left; padding: var(--space-2)">Touch-safe?</th>
+        </tr>
+      </thead>
+      <tbody style="font-family: var(--font-mono); font-size: var(--text-xs)">
+        <tr>
+          <td style="padding: 8px">comfortable</td>
+          <td style="padding: 8px">40 px</td>
+          <td style="padding: 8px">36 px</td>
+          <td style="padding: 8px">36 px</td>
+          <td style="padding: 8px">
+            <span class="glr-badge glr-badge--success">
+              <span class="glr-badge__dot"></span> Yes
+            </span>
+          </td>
+        </tr>
+        <tr style="background: var(--mesp-surface-sunken)">
+          <td style="padding: 8px">compact</td>
+          <td style="padding: 8px">36 px</td>
+          <td style="padding: 8px">32 px</td>
+          <td style="padding: 8px">32 px</td>
+          <td style="padding: 8px">
+            <span class="glr-badge glr-badge--warning">
+              <span class="glr-badge__dot"></span> Mouse only
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 8px">dense</td>
+          <td style="padding: 8px">32 px</td>
+          <td style="padding: 8px">28 px</td>
+          <td style="padding: 8px">28 px</td>
+          <td style="padding: 8px">
+            <span class="glr-badge glr-badge--danger">
+              <span class="glr-badge__dot"></span> Desktop only
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="gp-foot">
+  <span><a routerLink="/preview/foundations">← Foundations</a></span>
+  <span><a routerLink="/preview/patterns">Tiếp: MES Patterns →</a></span>
+</footer>
+
+<p-dialog
+  closeAriaLabel="Đóng hộp thoại"
+  header="Xác nhận xóa lệnh sản xuất"
+  [(visible)]="confirmVisible"
+  [modal]="true"
+  appendTo="body"
+  [style]="{ width: 'min(30rem, 92vw)' }"
+>
+  <p>Đây là hộp thoại mẫu cho lệnh WO-2026-00012.</p>
+  <ng-template #footer>
+    <button pButton type="button" severity="secondary" (click)="confirmVisible.set(false)">
+      Hủy
+    </button>
+    <button pButton type="button" severity="danger" (click)="confirmVisible.set(false)">
+      Xóa lệnh sản xuất
+    </button>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,510 @@
+<section class="gp-page__intro">
+  <h1 class="gp-page__title">MES Patterns</h1>
+  <p class="gp-page__subtitle">
+    Các pattern xuất hiện hàng trăm lần trong app — bảng lệnh sản xuất, KPI dashboard, shell layout,
+    gantt row, locale-aware numbers. Toggle density để xem table compress, toggle dark để xem mọi
+    thứ flip màu coherent.
+  </p>
+</section>
+
+<!-- ── 1. Dashboard KPI grid ──────────────────────────────────────── -->
+<section class="gp-section" id="dashboard">
+  <div class="gp-section__head">
+    <span class="gp-section__num">01</span>
+    <h2 class="gp-section__title">Dashboard KPI grid</h2>
+    <span class="gp-section__hint">Production manager landing</span>
+  </div>
+
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    "
+  >
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Lệnh tới hạn tuần này</span>
+      <span class="glr-kpi__value">23</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--down">↓ 3</span>
+        giảm so với tuần trước
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Doanh số chốt 30 ngày</span>
+      <span class="glr-kpi__value" style="font-family: var(--font-mono); font-size: 1.5rem">
+        4.812.500.000 ₫
+      </span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--up">↑ 12,7%</span>
+        vs tháng trước
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Hiệu suất phân xưởng A</span>
+      <span class="glr-kpi__value">81,4%</span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--up">↑ 0,8%</span>
+        ổn định
+      </span>
+    </div>
+    <div class="glr-kpi">
+      <span class="glr-kpi__label">Tồn kho thành phẩm</span>
+      <span class="glr-kpi__value" style="font-family: var(--font-mono); font-size: 1.6rem">
+        12.483
+      </span>
+      <span class="glr-kpi__trend">
+        <span class="glr-kpi__delta glr-kpi__delta--down">↓ 4,2%</span>
+        giảm theo kế hoạch
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- ── 2. Work-order table ────────────────────────────────────────── -->
+<section class="gp-section" id="wo-table">
+  <div class="gp-section__head">
+    <span class="gp-section__num">02</span>
+    <h2 class="gp-section__title">Bảng lệnh sản xuất</h2>
+    <span class="gp-section__hint">Pattern dùng nhiều nhất</span>
+  </div>
+
+  <div class="glr-table-wrap">
+    <div class="glr-table-toolbar">
+      <span class="glr-table-toolbar__title">Lệnh sản xuất</span>
+      <span class="glr-table-toolbar__count">— 8 lệnh / 47 tổng</span>
+      <div class="glr-table-toolbar__actions">
+        <button class="glr-btn glr-btn--ghost glr-btn--sm">Lọc</button>
+        <button class="glr-btn glr-btn--secondary glr-btn--sm">Xuất CSV</button>
+        <button class="glr-btn glr-btn--primary glr-btn--sm">+ Tạo lệnh mới</button>
+      </div>
+    </div>
+    <p-table [value]="rows()" tableStyleClass="glr-table" dataKey="code">
+      <ng-template #header
+        ><tr>
+          <th>
+            <input
+              #all
+              type="checkbox"
+              aria-label="Chọn tất cả"
+              [checked]="selected().size === orders.length"
+              [indeterminate]="selected().size > 0 && selected().size < orders.length"
+              (change)="toggleAll(all.checked)"
+            />
+          </th>
+          <th>Mã lệnh</th>
+          <th>Sản phẩm</th>
+          <th>Khách hàng</th>
+          <th style="text-align: right">Số lượng</th>
+          <th>Hạn giao</th>
+          <th>Phân xưởng</th>
+          <th>Trạng thái</th>
+          <th>Phụ trách</th>
+        </tr></ng-template
+      >
+      <ng-template #body let-order
+        ><tr [class.is-selected]="order.selected">
+          <td>
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Chọn dòng ' + order.code"
+              [checked]="order.selected"
+              (change)="toggle(order.code)"
+            />
+          </td>
+          <td class="mono">{{ order.code }}</td>
+          <td>{{ order.product }}</td>
+          <td>{{ order.customer }}</td>
+          <td class="num" style="text-align: right">{{ order.quantity }}</td>
+          <td class="mono">{{ order.due }}</td>
+          <td>{{ order.shop }}</td>
+          <td>
+            <span [class]="'glr-badge glr-badge--' + order.state"
+              ><span class="glr-badge__dot"></span>{{ order.label }}</span
+            >
+          </td>
+          <td>{{ order.owner }}</td>
+        </tr></ng-template
+      >
+    </p-table>
+  </div>
+  <p style="margin: var(--space-3) 0 0; color: var(--mesp-fg-muted); font-size: var(--text-xs)">
+    Mỗi cột số dùng <code>tabular-nums</code> để chiều ngang ổn định khi giá trị thay đổi · cột mã
+    lệnh dùng <code>--font-mono</code> · cột status dùng badge dot+icon, không bao giờ chỉ color ·
+    row hover background <code>--mesp-surface-hover</code>.
+  </p>
+</section>
+
+<!-- ── 3. Gantt-style schedule ────────────────────────────────────── -->
+<section class="gp-section" id="schedule">
+  <div class="gp-section__head">
+    <span class="gp-section__num">03</span>
+    <h2 class="gp-section__title">Schedule preview (gantt-style)</h2>
+    <span class="gp-section__hint">Giả lập ngx-gantt rendering</span>
+  </div>
+
+  <div class="glr-table-wrap">
+    <div class="gantt-axis">
+      <span style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">
+        Tuần 18 · 04/05 → 10/05/2026
+      </span>
+      <div class="gantt-axis__ticks">
+        <span>T2</span>
+        <span>T3</span>
+        <span>T4</span>
+        <span>T5</span>
+        <span>T6</span>
+        <span>T7</span>
+        <span>CN</span>
+      </div>
+    </div>
+    <div style="background: var(--mesp-surface)">
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-12</span>
+          <span class="gantt-row__name">Bảng mạch v2.1</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div class="gantt-bar gantt-bar--in-progress" style="left: 5%; width: 38%"></div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-13</span>
+          <span class="gantt-row__name">Vỏ máy bơm thuỷ lực</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div class="gantt-bar gantt-bar--released" style="left: 15%; width: 28%"></div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-14</span>
+          <span class="gantt-row__name">Khung CNC inox 304</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div class="gantt-bar gantt-bar--planned" style="left: 32%; width: 32%"></div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-09</span>
+          <span class="gantt-row__name">Linh kiện đùn ép nhôm</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div class="gantt-bar gantt-bar--paused" style="left: 8%; width: 22%"></div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-16</span>
+          <span class="gantt-row__name">Bánh răng modul 2.5</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div
+            class="gantt-bar gantt-bar--in-progress gantt-bar--critical"
+            style="left: 22%; width: 48%"
+          ></div>
+        </div>
+      </div>
+      <div class="gantt-row">
+        <div class="gantt-row__label">
+          <span class="gantt-row__id">WO-07</span>
+          <span class="gantt-row__name">Bộ truyền động khí nén</span>
+        </div>
+        <div class="gantt-row__bar">
+          <div class="gantt-bar gantt-bar--completed" style="left: 0%; width: 18%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="margin: var(--space-3) 0 0; color: var(--mesp-fg-muted); font-size: var(--text-xs)">
+    Bar fill = work-order state color · critical path = outline đỏ · paused = stripe pattern (không
+    chỉ màu khác — cần distinguishable cho colorblind).
+  </p>
+</section>
+
+<!-- ── 4. Shell layout mockup ─────────────────────────────────────── -->
+<section class="gp-section" id="shell">
+  <div class="gp-section__head">
+    <span class="gp-section__num">04</span>
+    <h2 class="gp-section__title">App shell layout</h2>
+    <span class="gp-section__hint">Topbar + sidenav + content</span>
+  </div>
+
+  <div class="glr-shell">
+    <div class="glr-shell__nav">
+      <div class="glr-shell__brand">
+        <span
+          style="
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            vertical-align: middle;
+            border-radius: 3px;
+            background: linear-gradient(135deg, var(--mesp-primary), var(--mesp-info));
+            margin-right: 6px;
+          "
+        ></span>
+        Glory MESP
+      </div>
+      <div class="glr-shell__navitem">📋 Master Data</div>
+      <div class="glr-shell__navitem">📦 Inventory</div>
+      <div class="glr-shell__navitem">🛒 Sales &amp; PO</div>
+      <div class="glr-shell__navitem is-active">📅 Planning</div>
+      <div class="glr-shell__navitem">⚙️ Production</div>
+      <div class="glr-shell__navitem">📊 Reports</div>
+    </div>
+    <div class="glr-shell__main">
+      <div class="glr-shell__topbar">
+        <span style="color: var(--mesp-fg)">Planning › Bảng lệnh sản xuất</span>
+        <span style="margin-left: auto">Nguyễn Văn Hùng · Production Manager</span>
+      </div>
+      <div class="glr-shell__content">
+        <div style="font-size: var(--text-md); font-weight: 600; margin-bottom: var(--space-2)">
+          Lệnh sản xuất tuần 18
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2)">
+          <div
+            style="
+              background: var(--mesp-surface);
+              border: 1px solid var(--mesp-border);
+              border-radius: var(--radius);
+              padding: var(--space-2);
+            "
+          >
+            <div
+              style="font-family: var(--font-mono); font-size: 10px; color: var(--mesp-fg-muted)"
+            >
+              KPI
+            </div>
+            <div
+              style="
+                font-size: var(--text-md);
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+              "
+            >
+              47
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--mesp-surface);
+              border: 1px solid var(--mesp-border);
+              border-radius: var(--radius);
+              padding: var(--space-2);
+            "
+          >
+            <div
+              style="font-family: var(--font-mono); font-size: 10px; color: var(--mesp-fg-muted)"
+            >
+              OTD
+            </div>
+            <div
+              style="
+                font-size: var(--text-md);
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+              "
+            >
+              94,7%
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--mesp-surface);
+              border: 1px solid var(--mesp-border);
+              border-radius: var(--radius);
+              padding: var(--space-2);
+            "
+          >
+            <div
+              style="font-family: var(--font-mono); font-size: 10px; color: var(--mesp-fg-muted)"
+            >
+              SCRAP
+            </div>
+            <div
+              style="
+                font-size: var(--text-md);
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+              "
+            >
+              1,82%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="margin: var(--space-3) 0 0; color: var(--mesp-fg-muted); font-size: var(--text-xs)">
+    Sidenav active item: <code>--mesp-primary-soft</code> bg + 3 px left bar
+    <code>--mesp-primary</code>. Topbar 56 px, sidenav 240 px (collapse 64 px). Note: emoji ở trên
+    là PLACEHOLDER — production code dùng PrimeIcons / Lucide.
+  </p>
+</section>
+
+<!-- ── 5. Localization & numbers ──────────────────────────────────── -->
+<section class="gp-section" id="locale">
+  <div class="gp-section__head">
+    <span class="gp-section__num">05</span>
+    <h2 class="gp-section__title">Localization &amp; numbers</h2>
+    <span class="gp-section__hint">vi-VN vs en-US</span>
+  </div>
+
+  <div class="gp-panel">
+    <table class="num-table" style="width: 100%; border-collapse: collapse">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>vi-VN</th>
+          <th>en-US</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Quantity</td>
+          <td class="r">1.234.567,89</td>
+          <td class="r">1,234,567.89</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">
+            vi-VN: <code>.</code> thousand · <code>,</code> decimal
+          </td>
+        </tr>
+        <tr>
+          <td>Currency</td>
+          <td class="r">1.234.567 ₫</td>
+          <td class="r">$1,234.56</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">
+            VND không có decimal
+          </td>
+        </tr>
+        <tr>
+          <td>Percent</td>
+          <td class="r">12,5%</td>
+          <td class="r">12.5%</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">—</td>
+        </tr>
+        <tr>
+          <td>Date</td>
+          <td class="r">02/05/2026</td>
+          <td class="r">05/02/2026</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">
+            vi-VN: <code>dd/MM/yyyy</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Date + time</td>
+          <td class="r">02/05/2026 14:30</td>
+          <td class="r">05/02/2026 2:30 PM</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">vi-VN dùng 24h</td>
+        </tr>
+        <tr>
+          <td>Work-order ID</td>
+          <td class="r">WO-2026-00012</td>
+          <td class="r">WO-2026-00012</td>
+          <td style="font-size: var(--text-xs); color: var(--mesp-fg-muted)">
+            Codes không localize
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── 6. Vietnamese long-string budget ───────────────────────────── -->
+<section class="gp-section" id="vn-budget">
+  <div class="gp-section__head">
+    <span class="gp-section__num">06</span>
+    <h2 class="gp-section__title">Vietnamese length budget</h2>
+    <span class="gp-section__hint">vi 25% rộng hơn en</span>
+  </div>
+
+  <div class="gp-grid-2">
+    <div class="gp-panel">
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        EN
+      </div>
+      <div
+        style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3)"
+      >
+        <button class="glr-btn glr-btn--primary">Save</button>
+        <button class="glr-btn glr-btn--secondary">Cancel</button>
+        <button class="glr-btn glr-btn--danger">Delete order</button>
+      </div>
+      <div style="font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+        Production schedule has been re-optimized.
+      </div>
+    </div>
+
+    <div class="gp-panel">
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-subtle);
+          margin-bottom: var(--space-2);
+        "
+      >
+        VI (≈ +25%)
+      </div>
+      <div
+        style="display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3)"
+      >
+        <button class="glr-btn glr-btn--primary">Lưu thay đổi</button>
+        <button class="glr-btn glr-btn--secondary">Hủy</button>
+        <button class="glr-btn glr-btn--danger">Xóa lệnh sản xuất</button>
+      </div>
+      <div style="font-size: var(--text-sm); color: var(--mesp-fg-muted)">
+        Lệnh sản xuất đã được lập lịch lại theo CP-SAT solver.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 7. A11y self-check ─────────────────────────────────────────── -->
+<section class="gp-section" id="a11y">
+  <div class="gp-section__head">
+    <span class="gp-section__num">07</span>
+    <h2 class="gp-section__title">Accessibility self-check</h2>
+  </div>
+  <div class="gp-panel">
+    <ul style="margin: 0; padding-left: 20px; line-height: 1.8; font-size: var(--text-sm)">
+      <li>
+        <strong>Focus ring:</strong> Tab qua các nút và input trong demo — outline xanh phải xuất
+        hiện rõ ở mọi chỗ tương tác.
+      </li>
+      <li>
+        <strong>Status not by color:</strong> Mọi badge trong demo có dot + label. Bỏ chữ → vẫn phân
+        biệt được nhờ shape (dot/icon)?
+      </li>
+      <li>
+        <strong>Reduced motion:</strong> Bật <code>prefers-reduced-motion</code>
+        trong OS — skeleton ngừng nhấp nháy, button hover không transform.
+      </li>
+      <li>
+        <strong>Keyboard navigation:</strong> Modal preview ở Components page — trong production
+        phải trap focus và đóng bằng <code>Esc</code>.
+      </li>
+      <li>
+        <strong>Contrast:</strong> So sánh badge trên light vs dark — text vẫn đọc được? Nếu mờ,
+        kiểm tra
+        <a routerLink="/preview/foundations" fragment="contrast">contrast verification §08</a>.
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer class="gp-foot">
+  <span><a routerLink="/preview/components">← Components</a></span>
+  <span><a routerLink="/preview">↑ Tổng quan</a></span>
+</footer>

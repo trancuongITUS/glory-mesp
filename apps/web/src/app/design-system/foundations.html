@@ -1,0 +1,445 @@
+<section class="gp-page__intro">
+  <h1 class="gp-page__title">Foundations</h1>
+  <p class="gp-page__subtitle">
+    Color, typography, spacing, radius, shadows, motion. Click vào swatch hoặc token row để copy giá
+    trị. Toggle theme ở topbar để xem dark mode. Spec:
+    <a [href]="specUrl">MASTER.md §3–§5</a>.
+  </p>
+</section>
+
+<!-- ── 1. Primitive color scales ──────────────────────────────────── -->
+<section class="gp-section" id="primitives">
+  <div class="gp-section__head">
+    <span class="gp-section__num">01</span>
+    <h2 class="gp-section__title">Primitive scales</h2>
+    <span class="gp-section__hint">tokens.css</span>
+  </div>
+  <p class="gp-section__lead">
+    6 family × 11 stops. Đây là layer thấp nhất — components KHÔNG được reference trực tiếp, phải đi
+    qua semantic tokens.
+  </p>
+  <div id="primitive-scales">
+    @for (scale of scales; track scale.name) {
+      <div class="gp-scale">
+        <div class="gp-scale__head">
+          <span class="gp-scale__name">{{ scale.name }}</span>
+        </div>
+        <div class="gp-scale__row">
+          @if (scale.name !== 'slate') {
+            <span aria-hidden="true"></span>
+          }
+          @for (color of scale.swatches; track color.step) {
+            <button
+              class="gp-swatch"
+              type="button"
+              [style.background]="'var(' + color.token + ')'"
+              [style.color]="color.ink"
+              (click)="copy(color.hex)"
+            >
+              <span class="gp-swatch__step">{{ color.step }}</span><span class="gp-swatch__hex">{{
+                color.hex
+              }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ── 2. Semantic tokens ─────────────────────────────────────────── -->
+<section class="gp-section" id="semantic">
+  <div class="gp-section__head">
+    <span class="gp-section__num">02</span>
+    <h2 class="gp-section__title">Semantic tokens</h2>
+    <span class="gp-section__hint">tokens.css</span>
+  </div>
+  <p class="gp-section__lead">
+    Đây là layer mà components consume. Toggle dark ở topbar để xem mapping thay đổi như thế nào.
+  </p>
+
+  <h3
+    style="
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--mesp-fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: var(--space-4) 0 var(--space-2);
+    "
+  >
+    Surfaces & Text
+  </h3>
+  <div class="gp-tokens" id="tokens-surface">
+    @for (item of surface; track item[0]) {
+      <button class="gp-token" type="button" (click)="copy(item[0])">
+        <span class="gp-token__chip"
+          ><span
+            class="gp-token__chip-fill"
+            [style.background]="'var(' + item[0] + ')'"
+          ></span></span
+        ><span class="gp-token__body"
+          ><span class="gp-token__name">{{ item[0] }}</span
+          ><span class="gp-token__usage">{{ item[1] }}</span></span
+        >
+      </button>
+    }
+  </div>
+
+  <h3
+    style="
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--mesp-fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: var(--space-4) 0 var(--space-2);
+    "
+  >
+    Brand & Status
+  </h3>
+  <div class="gp-tokens" id="tokens-brand">
+    @for (item of brand; track item[0]) {
+      <button class="gp-token" type="button" (click)="copy(item[0])">
+        <span class="gp-token__chip"
+          ><span
+            class="gp-token__chip-fill"
+            [style.background]="'var(' + item[0] + ')'"
+          ></span></span
+        ><span class="gp-token__body"
+          ><span class="gp-token__name">{{ item[0] }}</span
+          ><span class="gp-token__usage">{{ item[1] }}</span></span
+        >
+      </button>
+    }
+  </div>
+
+  <h3
+    style="
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--mesp-fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: var(--space-4) 0 var(--space-2);
+    "
+  >
+    Work-order states (MES core)
+  </h3>
+  <div class="gp-tokens" id="tokens-state">
+    @for (item of states; track item[0]) {
+      <button class="gp-token" type="button" (click)="copy(item[0])">
+        <span class="gp-token__chip"
+          ><span
+            class="gp-token__chip-fill"
+            [style.background]="'var(' + item[0] + ')'"
+          ></span></span
+        ><span class="gp-token__body"
+          ><span class="gp-token__name">{{ item[0] }}</span
+          ><span class="gp-token__usage">{{ item[1] }}</span></span
+        >
+      </button>
+    }
+  </div>
+</section>
+
+<!-- ── 3. Typography ──────────────────────────────────────────────── -->
+<section class="gp-section" id="typography">
+  <div class="gp-section__head">
+    <span class="gp-section__num">03</span>
+    <h2 class="gp-section__title">Typography</h2>
+    <span class="gp-section__hint">Inter + JetBrains Mono</span>
+  </div>
+  <p class="gp-section__lead">
+    Inter cho UI (Vietnamese subset đã verify), JetBrains Mono cho data/numeric. Base body 14 px
+    (B2B density), inputs 16 px (tránh iOS auto-zoom).
+  </p>
+
+  <div class="gp-panel">
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-3xl</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-3xl); font-weight: 600">
+        Lệnh sản xuất WO-2026-00012
+      </span>
+      <span class="gp-specimen__size">36 / 1.2</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-2xl</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-2xl); font-weight: 600">
+        Tiến độ sản xuất tuần này
+      </span>
+      <span class="gp-specimen__size">28 / 1.25</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-xl</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-xl); font-weight: 600">
+        Cơ khí Tân Phú · Xưởng A
+      </span>
+      <span class="gp-specimen__size">22 / 1.3</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-lg</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-lg); font-weight: 600">
+        Kế hoạch tuần 18 — 04/05 đến 10/05/2026
+      </span>
+      <span class="gp-specimen__size">18 / 1.4</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-md</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-md)">
+        Form input — thuộc tính, mã sản phẩm, đơn vị tính
+      </span>
+      <span class="gp-specimen__size">16 / 1.5</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-base</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-base)">
+        Body mặc định — dòng văn bản, hướng dẫn, mô tả ngắn gọn cho người vận hành ở phân xưởng. Đa
+        phần text trong app sẽ ở size này.
+      </span>
+      <span class="gp-specimen__size">14 / 1.5</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-sm</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-sm)">
+        Secondary body — caption trong bảng dữ liệu compact, helper text dưới input.
+      </span>
+      <span class="gp-specimen__size">13 / 1.5</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-xs</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-xs)">
+        Header bảng, metadata, tag — VIẾT IN HOA + LETTER-SPACING khi cần.
+      </span>
+      <span class="gp-specimen__size">12 / 1.4</span>
+    </div>
+    <div class="gp-specimen">
+      <span class="gp-specimen__name">--text-2xs</span>
+      <span class="gp-specimen__sample" style="font-size: var(--text-2xs)">
+        Caption, hint nhỏ — dùng tiết kiệm.
+      </span>
+      <span class="gp-specimen__size">11 / 1.4</span>
+    </div>
+  </div>
+
+  <div class="gp-grid-2" style="margin-top: var(--space-4)">
+    <div class="gp-panel">
+      <h3 style="margin: 0 0 var(--space-2); font-size: var(--text-sm)">Weight roles</h3>
+      <p style="font-weight: 400; margin: 0 0 6px">400 — body, table cells</p>
+      <p style="font-weight: 500; margin: 0 0 6px">500 — labels, headers, chips</p>
+      <p style="font-weight: 600; margin: 0 0 6px">600 — primary headings, button labels</p>
+      <p style="font-weight: 700; margin: 0">700 — KPI values và emphasis</p>
+    </div>
+    <div class="gp-panel">
+      <h3 style="margin: 0 0 var(--space-2); font-size: var(--text-sm)">
+        Vietnamese diacritic check
+      </h3>
+      <p style="margin: 0; font-size: var(--text-base); color: var(--mesp-fg)">
+        ằ ặ ẵ ắ ẳ · ỗ ộ ố ổ ồ · ằ ử ữ · Đường truyền nhạy cảm · Hôm nay đã hoàn thành ⅔ kế hoạch.
+      </p>
+      <p
+        style="margin: var(--space-2) 0 0; color: var(--mesp-fg-subtle); font-size: var(--text-xs)"
+      >
+        Tất cả diacritics phải hiển thị rõ, không bị cắt — nếu có dấu mất, kiểm tra subset font.
+      </p>
+    </div>
+  </div>
+
+  <div class="gp-panel" style="margin-top: var(--space-4)">
+    <h3 style="margin: 0 0 var(--space-2); font-size: var(--text-sm)">
+      Numeric / data — JetBrains Mono + tabular-nums
+    </h3>
+    <p style="margin: 0 0 var(--space-2); color: var(--mesp-fg-muted); font-size: var(--text-sm)">
+      So sánh: Inter proportional vs Inter tabular vs JetBrains Mono. Cột số PHẢI thẳng để mắt
+      operator scan nhanh.
+    </p>
+    <table
+      class="glr-table"
+      style="background: var(--mesp-surface-sunken); border: 1px solid var(--mesp-border)"
+    >
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th style="text-align: right">Inter (default)</th>
+          <th style="text-align: right">Inter tabular</th>
+          <th style="text-align: right">JetBrains Mono</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">SKU-A523-Đ</td>
+          <td style="text-align: right">1,234,567.89</td>
+          <td style="text-align: right; font-variant-numeric: tabular-nums">1,234,567.89</td>
+          <td
+            style="
+              text-align: right;
+              font-family: var(--font-mono);
+              font-variant-numeric: tabular-nums;
+            "
+          >
+            1,234,567.89
+          </td>
+        </tr>
+        <tr>
+          <td class="mono">SKU-B118-X</td>
+          <td style="text-align: right">87,012.50</td>
+          <td style="text-align: right; font-variant-numeric: tabular-nums">87,012.50</td>
+          <td
+            style="
+              text-align: right;
+              font-family: var(--font-mono);
+              font-variant-numeric: tabular-nums;
+            "
+          >
+            87,012.50
+          </td>
+        </tr>
+        <tr>
+          <td class="mono">WO-2026-00009</td>
+          <td style="text-align: right">450.00</td>
+          <td style="text-align: right; font-variant-numeric: tabular-nums">450.00</td>
+          <td
+            style="
+              text-align: right;
+              font-family: var(--font-mono);
+              font-variant-numeric: tabular-nums;
+            "
+          >
+            450.00
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── 4. Spacing ─────────────────────────────────────────────────── -->
+<section class="gp-section" id="spacing">
+  <div class="gp-section__head">
+    <span class="gp-section__num">04</span>
+    <h2 class="gp-section__title">Spacing</h2>
+    <span class="gp-section__hint">4-pt base</span>
+  </div>
+  <div class="gp-panel" id="spacing-list">
+    @for (item of spacing; track item[0]) {
+      <button class="gp-space" type="button" (click)="copy(item[0])">
+        <span class="gp-space__name">{{ item[0] }}</span
+        ><span class="gp-space__value">{{ item[1] }} px</span
+        ><span class="gp-space__bar" [style.width.px]="item[1]"></span>
+      </button>
+    }
+  </div>
+</section>
+
+<!-- ── 5. Radius ──────────────────────────────────────────────────── -->
+<section class="gp-section" id="radius">
+  <div class="gp-section__head">
+    <span class="gp-section__num">05</span>
+    <h2 class="gp-section__title">Radius</h2>
+  </div>
+  <div class="gp-tiles" id="radius-tiles">
+    @for (item of radius; track item[0]) {
+      <button class="gp-tile" type="button" (click)="copy(item[0])">
+        <span class="gp-tile__sample" [style.border-radius]="'var(' + item[0] + ')'"></span
+        ><span class="gp-tile__name">{{ item[0] }}</span
+        ><span>{{ item[1] }} · {{ item[2] }}</span>
+      </button>
+    }
+  </div>
+</section>
+
+<!-- ── 6. Shadows ─────────────────────────────────────────────────── -->
+<section class="gp-section" id="shadows">
+  <div class="gp-section__head">
+    <span class="gp-section__num">06</span>
+    <h2 class="gp-section__title">Elevation</h2>
+    <span class="gp-section__hint">Dùng tiết kiệm</span>
+  </div>
+  <p class="gp-section__lead">
+    Border carry hierarchy chính. Shadow chỉ dùng cho overlays (modal, popover, toast). Trong dark
+    mode, shadow yếu lại — border làm việc thay.
+  </p>
+  <div class="gp-tiles" id="shadow-tiles">
+    @for (item of shadows; track item[0]) {
+      <button class="gp-tile" type="button" (click)="copy(item[0])">
+        <span class="gp-tile__sample" [style.box-shadow]="'var(' + item[0] + ')'"></span
+        ><span class="gp-tile__name">{{ item[0] }}</span
+        ><span>{{ item[1] }}</span>
+      </button>
+    }
+  </div>
+</section>
+
+<!-- ── 7. Motion ──────────────────────────────────────────────────── -->
+<section class="gp-section" id="motion">
+  <div class="gp-section__head">
+    <span class="gp-section__num">07</span>
+    <h2 class="gp-section__title">Motion</h2>
+    <span class="gp-section__hint">Hover các ô để test</span>
+  </div>
+  <p class="gp-section__lead">
+    Chỉ animate <code>transform</code>, <code>opacity</code>, <code>color</code>,
+    <code>background</code>. Không animate <code>width/height/top/left</code>. Reduced motion bị tôn
+    trọng — kiểm tra bằng cách bật system setting.
+  </p>
+  <div class="gp-panel">
+    <div class="gp-motion">
+      <div class="gp-motion-box" title="120ms"></div>
+      <div class="gp-motion-box gp-motion-box--base" title="180ms"></div>
+      <div class="gp-motion-box gp-motion-box--slow" title="280ms"></div>
+      <div
+        style="
+          font-family: var(--font-mono);
+          font-size: var(--text-xs);
+          color: var(--mesp-fg-muted);
+        "
+      >
+        fast 120 · base 180 · slow 280 · ease-out
+      </div>
+    </div>
+    <div style="margin-top: var(--space-4)">
+      <h3 style="margin: 0 0 var(--space-2); font-size: var(--text-sm)">
+        Skeleton (load > 300 ms)
+      </h3>
+      <div class="gp-skel gp-skel--head"></div>
+      <div class="gp-skel gp-skel--row" style="width: 100%"></div>
+      <div class="gp-skel gp-skel--row" style="width: 80%"></div>
+      <div class="gp-skel gp-skel--row" style="width: 60%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 8. Contrast verification ───────────────────────────────────── -->
+<section class="gp-section" id="contrast">
+  <div class="gp-section__head">
+    <span class="gp-section__num">08</span>
+    <h2 class="gp-section__title">Contrast verification</h2>
+    <span class="gp-section__hint">WCAG AA</span>
+  </div>
+  <p class="gp-section__lead">
+    Mọi cặp FG/BG trong design system phải đạt 4.5:1 (body) hoặc 3:1 (large/UI). Tỷ lệ bên dưới được
+    tính từ token hiện hành — nếu thêm cặp mới, check bằng
+    <a href="https://webaim.org/resources/contrastchecker/" target="_blank">WebAIM</a>.
+  </p>
+  <div class="gp-tiles" id="contrast-tiles">
+    @for (pair of contrast; track pair.fg + pair.bg) {
+      <div class="gp-tile">
+        <div
+          class="contrast-sample"
+          [style.color]="'var(--' + pair.fg + ')'"
+          [style.background]="'var(--' + pair.bg + ')'"
+        >
+          Aa Đđ Ưư
+        </div>
+        <span class="gp-tile__name">{{ pair.fg }} / {{ pair.bg }}</span
+        ><span>{{ pair.ratio }}:1 · {{ pair.grade }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<p class="copy-message" role="status">{{ message() }}</p>
+<footer class="gp-foot">
+  <span><a routerLink="/preview">← Về tổng quan</a></span>
+  <span><a routerLink="/preview/components">Tiếp: Components →</a></span>
+</footer>

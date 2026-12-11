@@ -61,7 +61,7 @@ npm test -w mesp-api
 npm start
 ```
 
-Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi nút PrimeNG với theme Aura hiển thị cấu hình backend đang dùng.
+Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Mở `/preview/config` để xem cấu hình backend.
 
 Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ phục vụ frontend cần trả về `index.html` cho các đường dẫn Angular như `/preview`.
 
