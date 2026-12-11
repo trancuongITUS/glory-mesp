@@ -1,0 +1,20 @@
+<section aria-labelledby="preview-title">
+  <h1 id="preview-title">Trang mẫu giao diện</h1>
+  <p>Kiểm tra nút PrimeNG với theme Aura và xem địa chỉ backend của bản chạy hiện tại.</p>
+
+  <button
+    pButton
+    severity="contrast"
+    type="button"
+    aria-controls="backend-config"
+    [attr.aria-expanded]="showConfig()"
+    (click)="toggleConfig()"
+  >
+    {{ showConfig() ? 'Ẩn cấu hình backend' : 'Xem cấu hình backend' }}
+  </button>
+
+  <dl id="backend-config" [hidden]="!showConfig()">
+    <dt>URL gốc của backend</dt>
+    <dd><code>{{ apiBaseUrl }}</code></dd>
+  </dl>
+</section>

@@ -1,0 +1,48 @@
+import { provideRouter, Router } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { providePrimeNG } from 'primeng/config';
+import { environment } from '../environments/environment';
+import { App } from './app';
+import { routes } from './app.routes';
+
+describe('Frontend shell', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes), providePrimeNG()],
+    });
+  });
+
+  it('redirects the root URL and marks the preview navigation link current', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+
+    const shell = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/preview');
+    expect(shell.querySelector('main h1')?.textContent).toBe('Trang mẫu giao diện');
+    expect(shell.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('toggles the backend URL with the PrimeNG button', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/preview');
+    await fixture.whenStable();
+
+    const shell = fixture.nativeElement as HTMLElement;
+    const button = shell.querySelector<HTMLButtonElement>('button[pButton]')!;
+    const config = shell.querySelector<HTMLElement>('#backend-config')!;
+
+    expect(config.hidden).toBe(true);
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(config.hidden).toBe(false);
+    expect(config.querySelector('code')?.textContent).toBe(environment.apiBaseUrl);
+
+    button.click();
+    await fixture.whenStable();
+    expect(config.hidden).toBe(true);
+  });
+});
