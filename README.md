@@ -43,7 +43,7 @@ npm run migration:run -w mesp-api
 npm run migration:show -w mesp-api
 ```
 
-Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Migration mới nhất `CreateCustomers1797292800000` tạo bảng `customers` rỗng. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất và xóa bảng cùng dữ liệu của migration đó. Chỉ kiểm thử hoàn tác trên database thử riêng.
+Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Migration khách hàng tạo bảng `customers` rỗng. Migration `CreateUnitsOfMeasure1797379200000` tạo bảng `units_of_measure` với 15 đơn vị có sẵn và UUID cố định. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất và xóa bảng cùng dữ liệu của migration đó. Chỉ kiểm thử hoàn tác trên database thử riêng.
 
 Chạy backend ở chế độ watch bằng `npm run start:api`. Endpoint `GET http://localhost:3000/api/health` trả HTTP 200 khi backend và PostgreSQL hoạt động, hoặc HTTP 503 khi health check thất bại.
 
@@ -57,7 +57,7 @@ npm test -w mesp-api
 
 ### Kiểm thử tích hợp danh mục
 
-Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Hai bộ kiểm thử tiền tệ và khách hàng chạy tuần tự trên cùng database, kiểm tra migration, HTTP và tranh chấp giữa các giao dịch. Mỗi bộ giữ khóa advisory và chỉ dọn các bảng do nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
+Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Ba bộ kiểm thử tiền tệ, khách hàng và đơn vị tính chạy tuần tự trên cùng database, kiểm tra migration, HTTP và tranh chấp giữa các giao dịch. Mỗi bộ giữ khóa advisory và chỉ dọn các bảng do nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
 
 ```sh
 export TEST_POSTGRES_HOST=127.0.0.1
@@ -76,9 +76,9 @@ Danh mục dùng collation ICU `und-x-icu` trong PostgreSQL để tìm tên ti�
 npm run start:web
 ```
 
-Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Chọn **Tiền tệ** hoặc **Khách hàng** trong menu, hoặc mở trực tiếp `/master-data/currencies` và `/master-data/customers`.
+Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Chọn **Tiền tệ**, **Khách hàng** hoặc **Đơn vị tính** trong menu. Có thể mở trực tiếp `/master-data/currencies`, `/master-data/customers` và `/master-data/units-of-measure`.
 
-Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ cần chuyển tiếp `/api` sang NestJS trước khi áp dụng SPA fallback về `index.html` cho các đường dẫn Angular như `/preview`, `/master-data/currencies` và `/master-data/customers`.
+Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ cần chuyển tiếp `/api` sang NestJS trước khi áp dụng SPA fallback về `index.html` cho các đường dẫn Angular như `/preview` và `/master-data/units-of-measure`.
 
 ## Địa chỉ backend
 
@@ -89,7 +89,7 @@ Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ 
 
 Sửa `apiBaseUrl` trong tệp tương ứng trước khi build cho môi trường đó. Với mặc định production, máy chủ cần chuyển tiếp `/api` đến NestJS. Nếu frontend gọi backend ở origin khác, cấu hình CORS ở backend để cho phép origin frontend. URL được đóng gói cùng mã frontend và chỉ dùng cho giá trị công khai.
 
-Client danh mục gọi `/api/currencies` và `/api/customers` cùng origin. `npm run start:web` chuyển `/api/**` tới `http://localhost:3000` qua [proxy dev](apps/web/proxy.conf.json). Hai endpoint ghi tiền tệ hiện chưa có kiểm soát quyền. Chỉ mở quyền ghi cho người dùng thực sau khi hoàn thành và kiểm tra MESP-27.
+Client danh mục gọi `/api/currencies`, `/api/customers` và `/api/units-of-measure` cùng origin. `npm run start:web` chuyển `/api/**` tới `http://127.0.0.1:3000` qua [proxy dev](apps/web/proxy.conf.json). Hai endpoint ghi tiền tệ hiện chưa có kiểm soát quyền. Chỉ mở quyền ghi cho người dùng thực sau khi hoàn thành và kiểm tra MESP-27.
 
 ## API khách hàng (MESP-16)
 
@@ -102,7 +102,7 @@ Client danh mục gọi `/api/currencies` và `/api/customers` cùng origin. `np
 
 Phản hồi trả về `id`, `code`, `name`, `isActive` và `codeLocked`. Mã được cắt khoảng trắng, viết hoa và giới hạn 2.048 byte UTF-8 sau chuẩn hóa để lưu trong chỉ mục duy nhất. Tên được cắt khoảng trắng và giữ nguyên kiểu chữ. Hai khách hàng có thể trùng tên.
 
-API khách hàng dùng cùng cơ chế truy cập hiện tại với API tiền tệ. MESP-27 sẽ bổ sung quyền xem và ghi cho người dùng.
+Ghi khách hàng dùng cờ local riêng `MESP_CUSTOMER_LOCAL_WRITES`. Xem thiết lập bên dưới.
 
 Khi tích hợp giá riêng và lưu nháp, gọi `CustomerService.markUsed(manager, id, expectedCode)` trong cùng giao dịch ghi tham chiếu. Dùng chung thứ tự khóa khách hàng rồi tiền tệ trong cả hai nghiệp vụ. Lần ghi thành công đầu tiên khóa mã. Hồ sơ vẫn có thể sửa tên và trạng thái.
 
@@ -113,6 +113,23 @@ Sau khi chạy migration, dùng script độc lập để thêm 15 khách hàng 
 ```sh
 npm run seed:customers -w mesp-api
 ```
+
+## Đơn vị tính (MESP-14)
+
+| Phương thức và đường dẫn | Hành vi |
+| --- | --- |
+| `GET /api/units-of-measure` | Sắp theo mã. Dùng `q` để tìm trong mã hoặc tên và `active=true\|false` để lọc trạng thái. Bỏ `active` để xem cả hai trạng thái. |
+| `GET /api/units-of-measure/:id` | Đọc theo UUID, kể cả đơn vị đã ngừng. |
+| `POST /api/units-of-measure` | Tạo đơn vị người dùng với `code`, `name` và `isActive` tùy chọn, mặc định là `true`. |
+| `PATCH /api/units-of-measure/:id` | Sửa các trường thay đổi trong `code`, `name`, `isActive`. Đổi trạng thái giữ nguyên UUID. |
+
+Phản hồi gồm `id`, `code`, `name`, `isActive`, `isBuiltIn` và `codeLocked`. Mã được cắt khoảng trắng, viết hoa, giới hạn 2.048 byte UTF-8 sau chuẩn hóa và duy nhất trên mọi nguồn, trạng thái. Ví dụ, có thể tự thêm `CAI`, `BO`, `HOP`, `THUNG`. Mã, tên và trạng thái của 15 đơn vị có sẵn chỉ đọc.
+
+Khi lưu SKU trong MESP-15, gọi `UnitOfMeasureService.markUsed(manager, selections)` một lần trong giao dịch lưu SKU. Khi tạo, truyền cả hai vai trò. Khi sửa, truyền những vai trò đổi đơn vị. Mỗi lựa chọn gồm `id` và `expectedCode`. Service khóa các dòng theo thứ tự UUID, kiểm tra lại mã và trạng thái, rồi ghi lần sử dụng đầu của đơn vị người dùng. Khi giao dịch commit, mã được khóa vĩnh viễn. Đổi tên, ngừng và kích hoạt lại vẫn được phép. Giao dịch rollback giữ mã chưa dùng ở trạng thái mở.
+
+### Bật ghi danh mục trên máy local
+
+Đặt `NODE_ENV=development` và `MESP_UOM_LOCAL_WRITES=true` trong `apps/api/.env` để thử thêm/sửa đơn vị tính. Đặt `MESP_CUSTOMER_LOCAL_WRITES=true` để mở ghi khách hàng độc lập. Khi ít nhất một cờ có hiệu lực, backend chỉ lắng nghe tại `127.0.0.1`. Cả hai cờ mặc định tắt, chỉ có hiệu lực trong `development` hoặc `test`. POST và PATCH trả HTTP 403 khi ghi bị tắt. MESP-27 phụ trách quyền đọc và ghi cho người dùng thực.
 
 ## Đóng góp
 
