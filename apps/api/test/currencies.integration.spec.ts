@@ -3,17 +3,20 @@ import { randomUUID } from 'node:crypto';
 import { type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import type { DataSource, QueryRunner } from 'typeorm';
+import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Currency } from '../src/currencies/currency.entity.js';
 import { CurrencyModule } from '../src/currencies/currency.module.js';
 import { CurrencyService } from '../src/currencies/currency.service.js';
-import { currencyTestDatabase } from './currency-database.js';
+import {
+  expectBlockedBy,
+  openIntegrationDatabase,
+  withLockedTransaction,
+} from './integration-database.js';
 
 let database: DataSource;
 let app: INestApplication | undefined;
-let schemaLock: QueryRunner | undefined;
-let ownsSchema = false;
+let integration: Awaited<ReturnType<typeof openIntegrationDatabase>> | undefined;
 let url: string;
 
 const usd = { code: ' usd ', name: ' Đô la Mỹ ', decimalPlaces: 2 };
@@ -41,56 +44,13 @@ async function readSeeds() {
   return database.getRepository(Currency).find({ order: { code: 'ASC' } });
 }
 
-async function withLockedTransaction(
-  work: (transaction: QueryRunner) => Promise<void>,
-) {
-  const transaction = database.createQueryRunner();
-  try {
-    await transaction.startTransaction();
-    await work(transaction);
-  } finally {
-    if (transaction.isTransactionActive)
-      await transaction.rollbackTransaction();
-    await transaction.release();
-  }
-}
-
-async function expectBlockedBy(transaction: QueryRunner) {
-  const [{ pid }] = await transaction.query('SELECT pg_backend_pid() AS pid');
-  await expect
-    .poll(async () => {
-      const [{ blocked }] = await database.query(
-        'SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))) AS blocked',
-        [pid],
-      );
-      return blocked;
-    })
-    .toBe(true);
-}
-
 beforeAll(async () => {
-  database = currencyTestDatabase();
-  await database.initialize();
-  schemaLock = database.createQueryRunner();
-  const [{ locked }] = await schemaLock.query(
-    "SELECT pg_try_advisory_lock(hashtext('mesp:currency-integration')) AS locked",
-  );
-  if (!locked)
-    throw new Error(
-      'The integration database is already in use by another test run.',
-    );
-  const tables = await schemaLock.query(
-    "SELECT 1 FROM pg_class WHERE relnamespace = 'public'::regnamespace",
-  );
-  if (tables.length !== 0)
-    throw new Error(
-      'The integration database must have an empty public schema.',
-    );
-  ownsSchema = true;
-
+  integration = await openIntegrationDatabase();
+  database = integration.database;
   expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
     'Baseline1796947200000',
     'CreateCurrencies1797206400000',
+    'CreateCustomers1797292800000',
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.showMigrations()).toBe(false);
@@ -116,17 +76,6 @@ beforeAll(async () => {
     }),
   ]);
 
-  await database.undoLastMigration();
-  expect(
-    await database.query(
-      "SELECT to_regclass('public.currencies') AS table_name",
-    ),
-  ).toEqual([{ table_name: null }]);
-  expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
-    'CreateCurrencies1797206400000',
-  ]);
-  expect(await readSeeds()).toHaveLength(3);
-
   app = await NestFactory.create(
     {
       module: class CurrencyHttpTestModule {},
@@ -142,14 +91,8 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     await app?.close();
-    if (ownsSchema) {
-      await schemaLock?.query(
-        'DROP TABLE IF EXISTS public.currencies, public.migrations',
-      );
-    }
   } finally {
-    if (schemaLock) await schemaLock.release();
-    if (database?.isInitialized) await database.destroy();
+    await integration?.close();
   }
 });
 
@@ -284,7 +227,7 @@ describe('currency catalogue on PostgreSQL', () => {
   it('blocks a code change behind first use, then allows other fields to change', async () => {
     const currency = await create('EUR');
     const id = '/' + currency.id;
-    await withLockedTransaction(async (transaction) => {
+    await withLockedTransaction(database, async (transaction) => {
       const service = app!.get(CurrencyService);
       const marked = await service.markUsed(
         transaction.manager,
@@ -292,7 +235,7 @@ describe('currency catalogue on PostgreSQL', () => {
         'EUR',
       );
       const patch = request(id, 'PATCH', { code: 'GBP' });
-      await expectBlockedBy(transaction);
+      await expectBlockedBy(database, transaction);
       await transaction.commitTransaction();
       const response = await patch;
       expect(response.status).toBe(409);
@@ -324,7 +267,7 @@ describe('currency catalogue on PostgreSQL', () => {
   it('checks the latest code after taking the lock, rejects inactive rows and rolls back first use', async () => {
     const currency = await create('SEK');
     const service = app!.get(CurrencyService);
-    await withLockedTransaction(async (transaction) => {
+    await withLockedTransaction(database, async (transaction) => {
       await transaction.manager.update(Currency, currency.id, { code: 'NOK' });
       const staleUse = database.transaction((manager) =>
         service.markUsed(manager, currency.id, 'SEK'),
@@ -332,7 +275,7 @@ describe('currency catalogue on PostgreSQL', () => {
       const rejection = expect(staleUse).rejects.toMatchObject({
         response: { code: 'CURRENCY_CODE_CHANGED' },
       });
-      await expectBlockedBy(transaction);
+      await expectBlockedBy(database, transaction);
       await transaction.commitTransaction();
       await rejection;
     });

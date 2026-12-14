@@ -4,6 +4,7 @@ import { TerminusModule } from '@nestjs/terminus';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { type Environment, environmentConfig } from './config/environment.js';
 import { CurrencyModule } from './currencies/currency.module.js';
+import { CustomerModule } from './customers/customer.module.js';
 import { databaseOptions } from './database/database-options.js';
 import { HealthController } from './health/health.controller.js';
 
@@ -19,6 +20,7 @@ import { HealthController } from './health/health.controller.js';
     }),
     TerminusModule,
     CurrencyModule,
+    CustomerModule,
   ],
   controllers: [HealthController],
 })
