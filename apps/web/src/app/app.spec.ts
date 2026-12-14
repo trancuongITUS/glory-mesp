@@ -57,11 +57,18 @@ describe('Frontend shell', () => {
     expect(foundations.getAttribute('aria-current')).toBe('page');
     expect(document.activeElement).toBe(shell.querySelector('#main'));
   });
-  it('navigates directly to customers and keeps currency and preview links', async () => {
+  it('opens catalogue routes directly and keeps preview navigation', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     const http = TestBed.inject(HttpTestingController);
     const shell = fixture.nativeElement as HTMLElement;
+
+    await router.navigateByUrl('/master-data/units-of-measure');
+    await fixture.whenStable();
+    http.expectOne('/api/units-of-measure').flush([]);
+    expect(shell.querySelector('main h1')?.textContent).toBe('Đơn vị tính');
+    expect(shell.querySelector('nav a[href="/master-data/units-of-measure"]')?.getAttribute('aria-current'))
+      .toBe('page');
 
     await router.navigateByUrl('/master-data/customers');
     await fixture.whenStable();

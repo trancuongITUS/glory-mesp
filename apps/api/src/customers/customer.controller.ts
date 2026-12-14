@@ -7,7 +7,9 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { allowLocalCatalogueWrites } from '../config/local-catalogue-writes.guard.js';
 import {
   createCustomerSchema,
   customerIdSchema,
@@ -16,6 +18,8 @@ import {
   updateCustomerSchema,
 } from './customer.schemas.js';
 import { CustomerService } from './customer.service.js';
+
+const CustomerWrites = allowLocalCatalogueWrites('MESP_CUSTOMER_LOCAL_WRITES');
 
 @Controller('customers')
 export class CustomerController {
@@ -33,6 +37,7 @@ export class CustomerController {
     return this.customers.get(parseCustomerInput(customerIdSchema, id));
   }
 
+  @UseGuards(CustomerWrites)
   @Post()
   create(@Body() body: unknown) {
     return this.customers.create(
@@ -40,6 +45,7 @@ export class CustomerController {
     );
   }
 
+  @UseGuards(CustomerWrites)
   @Patch(':id')
   update(@Param('id') id: unknown, @Body() body: unknown) {
     return this.customers.update(

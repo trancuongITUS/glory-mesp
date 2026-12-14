@@ -3,6 +3,7 @@ import type { Environment } from '../config/environment.js';
 import { Baseline1796947200000 } from './migrations/1796947200000-baseline.js';
 import { CreateCurrencies1797206400000 } from './migrations/1797206400000-create-currencies.js';
 import { CreateCustomers1797292800000 } from './migrations/1797292800000-create-customers.js';
+import { CreateUnitsOfMeasure1797379200000 } from './migrations/1797379200000-create-units-of-measure.js';
 
 export function databaseOptions(environment: Environment): DataSourceOptions {
   return {
@@ -16,6 +17,6 @@ export function databaseOptions(environment: Environment): DataSourceOptions {
     synchronize: false,
     migrationsRun: false,
     installExtensions: false,
-    migrations: [Baseline1796947200000, CreateCurrencies1797206400000, CreateCustomers1797292800000],
+    migrations: [Baseline1796947200000, CreateCurrencies1797206400000, CreateCustomers1797292800000, CreateUnitsOfMeasure1797379200000],
   };
 }

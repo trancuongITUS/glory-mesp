@@ -5,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { environmentConfig } from '../src/config/environment.js';
 import { Currency } from '../src/currencies/currency.entity.js';
 import { Customer } from '../src/customers/customer.entity.js';
 import { CustomerModule } from '../src/customers/customer.module.js';
@@ -22,6 +23,7 @@ let app: INestApplication | undefined;
 let service: CustomerService;
 let url: string;
 
+const uomMigration = 'CreateUnitsOfMeasure1797379200000';
 const customerMigration = 'CreateCustomers1797292800000';
 
 function request(path = '', method = 'GET', body?: unknown) {
@@ -57,12 +59,14 @@ beforeAll(async () => {
     'Baseline1796947200000',
     'CreateCurrencies1797206400000',
     customerMigration,
+    uomMigration,
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.showMigrations()).toBe(false);
   expect(await database.getRepository(Customer).count()).toBe(0);
 
   // Recreate the MESP-18 schema with existing data before testing the upgrade.
+  await database.undoLastMigration();
   await database.undoLastMigration();
   expect(
     await database.query("SELECT to_regclass('public.customers') AS relation"),
@@ -77,10 +81,12 @@ beforeAll(async () => {
 
   expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
     customerMigration,
+    uomMigration,
   ]);
   expect(await currencies.find({ order: { code: 'ASC' } })).toEqual(
     previousCurrencies,
   );
+  await database.undoLastMigration();
   await database.undoLastMigration();
   expect(await currencies.find({ order: { code: 'ASC' } })).toEqual(
     previousCurrencies,
@@ -93,6 +99,7 @@ beforeAll(async () => {
   expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
     'CreateCurrencies1797206400000',
     customerMigration,
+    uomMigration,
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.getRepository(Customer).count()).toBe(0);
@@ -103,7 +110,19 @@ beforeAll(async () => {
   app = await NestFactory.create(
     {
       module: class CustomerHttpTestModule {},
-      imports: [TypeOrmModule.forRoot(database.options), CustomerModule],
+      imports: [
+        TypeOrmModule.forRoot(database.options),
+        {
+          module: class CustomerRuntimeConfig {},
+          global: true,
+          providers: [{
+            provide: environmentConfig.KEY,
+            useValue: { NODE_ENV: 'test', MESP_CUSTOMER_LOCAL_WRITES: true },
+          }],
+          exports: [environmentConfig.KEY],
+        },
+        CustomerModule,
+      ],
     },
     { logger: false, abortOnError: false },
   );
@@ -249,7 +268,7 @@ describe('customer catalogue on PostgreSQL', () => {
     });
   });
 
-  it('creates, edits, and changes a customer status through the default HTTP setup', async () => {
+  it('creates, edits, and changes a customer status with local writes enabled', async () => {
     const customer = await create('STATUS-001', 'Đại lý');
     const path = '/' + customer.id;
     const edit = await request(path, 'PATCH', { name: 'Đại lý mới' });

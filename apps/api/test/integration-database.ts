@@ -6,6 +6,7 @@ import { validateEnvironment } from '../src/config/environment.js';
 import { Currency } from '../src/currencies/currency.entity.js';
 import { Customer } from '../src/customers/customer.entity.js';
 import { databaseOptions } from '../src/database/database-options.js';
+import { UnitOfMeasure } from '../src/units-of-measure/unit-of-measure.entity.js';
 
 function integrationDatabase() {
   const keys = ['HOST', 'PORT', 'DB', 'USER', 'PASSWORD'] as const;
@@ -38,7 +39,7 @@ function integrationDatabase() {
 
   const options = {
     ...databaseOptions(settings),
-    entities: [Currency, Customer],
+    entities: [Currency, Customer, UnitOfMeasure],
   };
   return new DataSource(options);
 }
@@ -78,7 +79,7 @@ export async function openIntegrationDatabase() {
     async close() {
       try {
         await lock.query(
-          'DROP TABLE IF EXISTS public.customers, public.currencies, public.migrations',
+          'DROP TABLE IF EXISTS public.units_of_measure, public.customers, public.currencies, public.migrations',
         );
       } finally {
         try {

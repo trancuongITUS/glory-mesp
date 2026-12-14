@@ -7,6 +7,7 @@ import { CurrencyModule } from './currencies/currency.module.js';
 import { CustomerModule } from './customers/customer.module.js';
 import { databaseOptions } from './database/database-options.js';
 import { HealthController } from './health/health.controller.js';
+import { UnitOfMeasureModule } from './units-of-measure/unit-of-measure.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { HealthController } from './health/health.controller.js';
     TerminusModule,
     CurrencyModule,
     CustomerModule,
+    UnitOfMeasureModule,
   ],
   controllers: [HealthController],
 })
