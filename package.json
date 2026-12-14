@@ -10,7 +10,7 @@
     "npm": "^11.19.0"
   },
   "scripts": {
-    "start": "npm run start --workspace mesp-web",
+    "start:web": "npm run start --workspace mesp-web",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces",
