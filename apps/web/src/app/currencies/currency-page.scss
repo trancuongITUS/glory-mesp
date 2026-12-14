@@ -1,0 +1,130 @@
+.currency-page {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+}
+
+.page-header,
+.filters,
+.actions,
+.feedback,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.page-header {
+  justify-content: space-between;
+  margin-block-end: var(--space-4);
+}
+
+h1 {
+  margin: 0;
+}
+
+.filters {
+  align-items: end;
+  margin-block-end: var(--space-4);
+}
+
+.filter-field,
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.filter-field:first-child {
+  flex: 0 1 19rem;
+}
+
+p-select {
+  min-block-size: var(--mesp-input-height);
+  min-inline-size: 10rem;
+}
+
+.table-region {
+  max-inline-size: 100%;
+  overflow: auto;
+  border: 1px solid var(--mesp-border);
+  border-radius: var(--radius);
+}
+
+.table-region .decimal {
+  text-align: end;
+}
+
+.code,
+.decimal {
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.actions {
+  --p-button-text-secondary-color: var(--mesp-fg-muted);
+  gap: var(--space-1);
+}
+
+.row-action {
+  inline-size: var(--mesp-button-height);
+  min-inline-size: var(--mesp-button-height);
+  padding-inline: 0;
+}
+
+@media (pointer: coarse) {
+  .row-action {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+p-tag {
+  --p-tag-font-size: var(--text-xs);
+  --p-tag-font-weight: 500;
+  --p-tag-padding: var(--space-0_5) var(--space-2);
+  --p-tag-gap: var(--space-1_5);
+  --p-tag-rounded-border-radius: var(--radius-full);
+  white-space: nowrap;
+  --p-tag-success-background: var(--mesp-success-soft);
+  --p-tag-success-color: var(--mesp-success-text);
+  --p-tag-secondary-background: var(--mesp-surface-sunken);
+  --p-tag-secondary-color: var(--mesp-fg-muted);
+}
+
+.glr-badge__dot {
+  background: var(--mesp-fg-subtle);
+}
+
+.glr-badge__dot.is-active {
+  background: var(--mesp-success);
+}
+
+fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.code-input {
+  text-transform: uppercase;
+}
+
+.dialog-actions {
+  justify-content: end;
+  margin-block-start: var(--space-4);
+}
+
+.help {
+  color: var(--mesp-fg-muted);
+}
+
+.error {
+  color: var(--mesp-danger);
+}

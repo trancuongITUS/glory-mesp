@@ -23,5 +23,10 @@ export const routes: Routes = [
     loadComponent: () => import('./design-system/components').then((page) => page.Components),
   },
   { path: 'design-system', pathMatch: 'full', redirectTo: 'preview' },
+  {
+    path: 'master-data/currencies',
+    title: 'Tiền tệ | Glory MESP',
+    loadComponent: () => import('./currencies/currency-page').then((page) => page.CurrencyPage),
+  },
   { path: '**', redirectTo: 'preview' },
 ];

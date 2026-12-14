@@ -31,8 +31,8 @@ describe('Frontend shell', () => {
     await fixture.whenStable();
 
     const shell = fixture.nativeElement as HTMLElement;
-    const sidebar = shell.querySelector('#preview-sidebar')!;
-    const toggle = shell.querySelector<HTMLButtonElement>('[aria-controls="preview-sidebar"]')!;
+    const sidebar = shell.querySelector('#main-sidebar')!;
+    const toggle = shell.querySelector<HTMLButtonElement>('[aria-controls="main-sidebar"]')!;
     const foundations = sidebar.querySelector<HTMLAnchorElement>('a[href="/preview/foundations"]')!;
 
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
