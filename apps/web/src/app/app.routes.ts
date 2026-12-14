@@ -28,5 +28,10 @@ export const routes: Routes = [
     title: 'Tiền tệ | Glory MESP',
     loadComponent: () => import('./currencies/currency-page').then((page) => page.CurrencyPage),
   },
+  {
+    path: 'master-data/customers',
+    title: 'Khách hàng | Glory MESP',
+    loadComponent: () => import('./customers/customer-page').then((page) => page.CustomerPage),
+  },
   { path: '**', redirectTo: 'preview' },
 ];

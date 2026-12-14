@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { providePrimeNG } from 'primeng/config';
@@ -8,7 +10,7 @@ describe('Frontend shell', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), providePrimeNG()],
+      providers: [provideRouter(routes), providePrimeNG(), provideHttpClient(), provideHttpClientTesting()],
     });
   });
 
@@ -55,4 +57,28 @@ describe('Frontend shell', () => {
     expect(foundations.getAttribute('aria-current')).toBe('page');
     expect(document.activeElement).toBe(shell.querySelector('#main'));
   });
+  it('navigates directly to customers and keeps currency and preview links', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const http = TestBed.inject(HttpTestingController);
+    const shell = fixture.nativeElement as HTMLElement;
+
+    await router.navigateByUrl('/master-data/customers');
+    await fixture.whenStable();
+    http.expectOne('/api/customers').flush([]);
+    expect(shell.querySelector('main h1')?.textContent).toBe('Khách hàng');
+    expect(shell.querySelector('nav a[href="/master-data/customers"]')?.getAttribute('aria-current'))
+      .toBe('page');
+
+    await router.navigateByUrl('/master-data/currencies');
+    await fixture.whenStable();
+    http.expectOne('/api/currencies').flush([]);
+    expect(shell.querySelector('main h1')?.textContent).toBe('Tiền tệ');
+
+    await router.navigateByUrl('/preview/components');
+    await fixture.whenStable();
+    expect(router.url).toBe('/preview/components');
+    http.verify();
+  });
+
 });
