@@ -1,0 +1,272 @@
+<section class="currency-page" aria-labelledby="currency-title">
+  <div class="page-header">
+    <h1 id="currency-title">Tiền tệ</h1>
+    <button
+      #addButton
+      pButton
+      type="button"
+      (click)="startEdit(addButton)"
+      [attr.aria-disabled]="saving() || null"
+      aria-haspopup="dialog"
+    >
+      Thêm tiền tệ
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-field">
+      <label for="currency-search">Tìm tiền tệ</label>
+      <input
+        id="currency-search"
+        pInputText
+        type="search"
+        [formControl]="search"
+        placeholder="Nhập mã hoặc tên"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="currency-status" id="currency-status-label">Trạng thái</label>
+      <p-select
+        inputId="currency-status"
+        ariaLabelledBy="currency-status-label"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [formControl]="activeFilter"
+      />
+    </div>
+  </div>
+
+  @if (pageError()) {
+    <p-message severity="error">{{ pageError() }}</p-message>
+  }
+  @if (loadError()) {
+    <div class="feedback">
+      <p-message severity="error">Không tải được danh mục tiền tệ.</p-message>
+      <button pButton type="button" severity="secondary" (click)="reload()">Thử lại</button>
+    </div>
+  } @else {
+    <div
+      class="table-region"
+      role="region"
+      aria-label="Danh mục tiền tệ"
+      tabindex="0"
+      [attr.aria-busy]="loading()"
+    >
+      <p-table
+        [value]="rows()"
+        [loading]="loading()"
+        dataKey="id"
+        [rowTrackBy]="trackCurrency"
+        tableStyleClass="glr-table"
+      >
+        <ng-template #header>
+          <tr>
+            <th scope="col">Mã</th>
+            <th scope="col">Tên</th>
+            <th scope="col" class="decimal">Số lẻ</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-currency>
+          <tr>
+            <td class="code">{{ currency.code }}</td>
+            <td>{{ currency.name }}</td>
+            <td class="decimal">{{ currency.decimalPlaces }}</td>
+            <td>
+              <p-tag
+                [severity]="currency.isActive ? 'success' : 'secondary'"
+                [value]="currency.isActive ? 'Hoạt động' : 'Ngừng sử dụng'"
+                [rounded]="true"
+              >
+                <span
+                  class="glr-badge__dot"
+                  [class.is-active]="currency.isActive"
+                  aria-hidden="true"
+                ></span>
+              </p-tag>
+            </td>
+            <td>
+              @let statusAction =
+                (currency.isActive ? 'Ngừng sử dụng ' : 'Kích hoạt ') + currency.code;
+              <div class="actions">
+                <button
+                  #editButton
+                  class="row-action"
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [attr.title]="'Sửa ' + currency.code"
+                  [attr.aria-label]="'Sửa ' + currency.code"
+                  aria-haspopup="dialog"
+                  (click)="startEdit(editButton, currency)"
+                  [attr.aria-disabled]="saving() || null"
+                >
+                  <svg pButtonIcon data-p-icon="pencil" aria-hidden="true"></svg>
+                </button>
+                <button
+                  #statusButton
+                  class="row-action"
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [attr.title]="statusAction"
+                  [attr.aria-label]="statusAction"
+                  [attr.aria-haspopup]="currency.isActive ? 'dialog' : null"
+                  (click)="changeStatus(currency, statusButton)"
+                  [attr.aria-disabled]="saving() || null"
+                >
+                  @if (currency.isActive) {
+                    <svg pButtonIcon data-p-icon="ban" aria-hidden="true"></svg>
+                  } @else {
+                    <svg pButtonIcon data-p-icon="check" aria-hidden="true"></svg>
+                  }
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          @if (!loading()) {
+            <tr>
+              <td colspan="5">Không tìm thấy tiền tệ.</td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+    @if (loading()) {
+      <p class="feedback" role="status">Đang tải tiền tệ…</p>
+    }
+  }
+</section>
+
+<p-dialog
+  [header]="
+    dialog().kind === 'disable'
+      ? 'Ngừng sử dụng tiền tệ'
+      : dialog().currency
+        ? 'Sửa tiền tệ'
+        : 'Thêm tiền tệ'
+  "
+  [visible]="visible()"
+  (visibleChange)="!$event && close()"
+  (onHide)="restoreFocus()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" (keydown.escape)="close()" novalidate>
+    @if (dialog().kind === 'disable') {
+      <p>
+        Ngừng sử dụng <strong>{{ dialog().currency?.code }}</strong>?
+      </p>
+    } @else {
+      <fieldset>
+        <div class="field">
+          <label for="currency-code">Mã ISO 4217</label>
+          <input
+            id="currency-code"
+            pInputText
+            formControlName="code"
+            [readOnly]="saving()"
+            class="code-input"
+            autocomplete="off"
+            required
+            aria-describedby="currency-code-message"
+            [attr.aria-invalid]="
+              codeError() || (form.controls.code.touched && form.controls.code.invalid)
+                ? 'true'
+                : null
+            "
+          />
+          <div id="currency-code-message">
+            @if (form.controls.code.disabled) {
+              <span class="help">Mã đã được sử dụng và đã khóa.</span>
+            } @else if (codeError()) {
+              <span class="error" role="alert">{{ codeError() }}</span>
+            } @else if (form.controls.code.touched && form.controls.code.invalid) {
+              <span class="error">Nhập mã gồm 3 chữ cái.</span>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="currency-name">Tên tiền tệ</label>
+          <input
+            id="currency-name"
+            pInputText
+            formControlName="name"
+            [readOnly]="saving()"
+            required
+            aria-describedby="currency-name-message"
+            [attr.aria-invalid]="
+              form.controls.name.touched && form.controls.name.invalid ? 'true' : null
+            "
+          />
+          <div id="currency-name-message">
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="error">Nhập tên tiền tệ.</span>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="currency-decimal">Số chữ số thập phân</label>
+          <input
+            id="currency-decimal"
+            pInputText
+            formControlName="decimalPlaces"
+            [readOnly]="saving()"
+            type="number"
+            min="0"
+            max="6"
+            step="1"
+            required
+            aria-describedby="currency-decimal-message"
+            [attr.aria-invalid]="
+              form.controls.decimalPlaces.touched && form.controls.decimalPlaces.invalid
+                ? 'true'
+                : null
+            "
+          />
+          <div id="currency-decimal-message">
+            @if (form.controls.decimalPlaces.touched && form.controls.decimalPlaces.invalid) {
+              <span class="error">Nhập số nguyên từ 0 đến 6.</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+    }
+    @if (dialogNotice()) {
+      <p class="help" role="status">{{ dialogNotice() }}</p>
+    }
+    @if (dialogError()) {
+      <p-message severity="error">{{ dialogError() }}</p-message>
+    }
+    <div class="dialog-actions">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        (click)="close()"
+        [attr.aria-disabled]="saving() || null"
+      >
+        Hủy
+      </button>
+      <button
+        pButton
+        type="submit"
+        [severity]="dialog().kind === 'disable' ? 'danger' : 'primary'"
+        [attr.aria-disabled]="saving() || null"
+      >
+        {{ saving() ? 'Đang lưu…' : dialog().kind === 'disable' ? 'Ngừng sử dụng' : 'Lưu' }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

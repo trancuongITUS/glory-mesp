@@ -19,11 +19,12 @@ export class App {
   protected readonly theme = signal<Theme>('light');
   protected readonly density = signal<Density>('comfortable');
   protected readonly sidebarOpen = signal(false);
-  protected readonly previewLinks: readonly SidebarItem[] = [
+  protected readonly navigationLinks: readonly SidebarItem[] = [
     { label: 'Tổng quan', route: '/preview' },
     { label: 'Foundations', route: '/preview/foundations' },
     { label: 'Components', route: '/preview/components' },
     { label: 'MES Patterns', route: '/preview/patterns' },
+    { label: 'Tiền tệ', route: '/master-data/currencies' },
   ];
 
   constructor() {

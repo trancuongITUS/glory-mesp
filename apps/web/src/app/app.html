@@ -36,9 +36,9 @@
       #sidebarToggle
       class="sidebar-toggle"
       type="button"
-      aria-controls="preview-sidebar"
+      aria-controls="main-sidebar"
       [attr.aria-expanded]="sidebarOpen()"
-      [attr.aria-label]="sidebarOpen() ? 'Đóng menu Preview' : 'Mở menu Preview'"
+      [attr.aria-label]="sidebarOpen() ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'"
       (click)="sidebarOpen.set(!sidebarOpen())"
       (keydown.escape)="dismissSidebar($event, sidebarToggle)"
     >
@@ -46,10 +46,10 @@
     </button>
   </div>
   <mesp-sidebar
-    id="preview-sidebar"
+    id="main-sidebar"
     class="preview-sidebar"
-    label="Điều hướng preview"
-    [items]="previewLinks"
+    label="Điều hướng chính"
+    [items]="navigationLinks"
     [class.is-open]="sidebarOpen()"
     (selected)="selectSidebarItem($event, main, sidebarToggle)"
     (dismissed)="dismissSidebar($event, sidebarToggle)"
