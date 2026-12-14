@@ -11,6 +11,7 @@
     "start:prod": "node dist/main.js",
     "lint": "oxlint --type-aware src/",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
     "migration:show": "npm run build && typeorm migration:show -d dist/database/data-source.js",
     "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js"

@@ -1,6 +1,7 @@
 import type { DataSourceOptions } from 'typeorm';
 import type { Environment } from '../config/environment.js';
 import { Baseline1796947200000 } from './migrations/1796947200000-baseline.js';
+import { CreateCurrencies1797206400000 } from './migrations/1797206400000-create-currencies.js';
 
 export function databaseOptions(environment: Environment): DataSourceOptions {
   return {
@@ -14,6 +15,6 @@ export function databaseOptions(environment: Environment): DataSourceOptions {
     synchronize: false,
     migrationsRun: false,
     installExtensions: false,
-    migrations: [Baseline1796947200000],
+    migrations: [Baseline1796947200000, CreateCurrencies1797206400000],
   };
 }
