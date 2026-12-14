@@ -26,6 +26,7 @@ export class App {
     { label: 'MES Patterns', route: '/preview/patterns' },
     { label: 'Tiền tệ', route: '/master-data/currencies' },
     { label: 'Khách hàng', route: '/master-data/customers' },
+    { label: 'Đơn vị tính', route: '/master-data/units-of-measure' },
   ];
 
   constructor() {

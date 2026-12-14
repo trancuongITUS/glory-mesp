@@ -1,0 +1,295 @@
+<section class="unit-page" aria-labelledby="unit-title">
+  <div class="page-header">
+    <h1 id="unit-title">Đơn vị tính</h1>
+    <button
+      #addButton
+      pButton
+      type="button"
+      (click)="startEdit(addButton)"
+      [attr.aria-disabled]="saving() || null"
+      aria-haspopup="dialog"
+    >
+      Thêm đơn vị tính
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-field">
+      <label for="unit-search">Tìm đơn vị tính</label>
+      <input
+        #searchInput
+        id="unit-search"
+        pInputText
+        type="search"
+        [formControl]="search"
+        placeholder="Nhập mã hoặc tên"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="unit-status" id="unit-status-label">Trạng thái</label>
+      <p-select
+        inputId="unit-status"
+        ariaLabelledBy="unit-status-label"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [formControl]="activeFilter"
+      />
+    </div>
+  </div>
+
+  @if (pageError()) {
+    <p-message severity="error">{{ pageError() }}</p-message>
+  }
+  @if (loadError()) {
+    <div class="feedback">
+      <p-message severity="error">Không tải được danh mục đơn vị tính.</p-message>
+      <button pButton type="button" severity="secondary" (click)="retry(searchInput)">
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <div
+      class="table-region"
+      role="region"
+      aria-label="Danh mục đơn vị tính"
+      tabindex="0"
+      [attr.aria-busy]="loading()"
+    >
+      <p-table
+        [value]="rows()"
+        [loading]="loading()"
+        dataKey="id"
+        [rowTrackBy]="trackUnit"
+        tableStyleClass="glr-table"
+      >
+        <ng-template #header>
+          <tr>
+            <th scope="col">Mã</th>
+            <th scope="col">Tên</th>
+            <th scope="col">Nguồn</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-unit>
+          <tr>
+            <td class="code">{{ unit.code }}</td>
+            <td>{{ unit.name }}</td>
+            <td>{{ unit.isBuiltIn ? 'Có sẵn' : 'Người dùng thêm' }}</td>
+            <td>
+              <p-tag
+                [severity]="unit.isActive ? 'success' : 'secondary'"
+                [value]="unit.isActive ? 'Hoạt động' : 'Ngừng sử dụng'"
+                [rounded]="true"
+              >
+                <span
+                  class="glr-badge__dot"
+                  [class.is-active]="unit.isActive"
+                  aria-hidden="true"
+                ></span>
+              </p-tag>
+            </td>
+            <td>
+              @if (unit.isBuiltIn) {
+                <span class="help">Chỉ đọc</span>
+              } @else {
+                @let statusAction = (unit.isActive ? 'Ngừng sử dụng ' : 'Kích hoạt ') + unit.code;
+                <div class="actions">
+                  <button
+                    #editButton
+                    class="row-action"
+                    pButton
+                    type="button"
+                    severity="secondary"
+                    [text]="true"
+                    [attr.title]="'Sửa ' + unit.code"
+                    [attr.aria-label]="'Sửa ' + unit.code"
+                    aria-haspopup="dialog"
+                    (click)="startEdit(editButton, unit)"
+                    [attr.aria-disabled]="saving() || null"
+                  >
+                    <svg pButtonIcon data-p-icon="pencil" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    #statusButton
+                    class="row-action"
+                    pButton
+                    type="button"
+                    severity="secondary"
+                    [text]="true"
+                    [attr.title]="statusAction"
+                    [attr.aria-label]="statusAction"
+                    [attr.aria-haspopup]="unit.isActive ? 'dialog' : null"
+                    (click)="changeStatus(unit, statusButton)"
+                    [attr.aria-disabled]="saving() || null"
+                  >
+                    @if (unit.isActive) {
+                      <svg pButtonIcon data-p-icon="ban" aria-hidden="true"></svg>
+                    } @else {
+                      <svg pButtonIcon data-p-icon="check" aria-hidden="true"></svg>
+                    }
+                  </button>
+                </div>
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          @if (!loading()) {
+            <tr>
+              <td colspan="5">
+                {{
+                  search.value.trim() || activeFilter.value
+                    ? 'Không tìm thấy đơn vị tính.'
+                    : 'Chưa có đơn vị tính.'
+                }}
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+  }
+  <p class="feedback" [class.visually-hidden]="!loading()" role="status">
+    @if (loading()) {
+      Đang tải đơn vị tính…
+    } @else if (!loadError()) {
+      @if (rows().length) {
+        {{ rows().length }} đơn vị tính.
+      } @else {
+        Không tìm thấy đơn vị tính.
+      }
+    }
+  </p>
+</section>
+
+<p-dialog
+  [header]="
+    dialog().kind === 'disable'
+      ? 'Ngừng sử dụng đơn vị tính'
+      : dialog().unit
+        ? 'Sửa đơn vị tính'
+        : 'Thêm đơn vị tính'
+  "
+  [visible]="visible()"
+  (visibleChange)="!$event && close()"
+  (onHide)="restoreFocus()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (dialog().kind === 'disable') {
+      <p>
+        Ngừng sử dụng <strong>{{ dialog().unit?.code }}</strong>?
+      </p>
+    } @else {
+      <fieldset>
+        <div class="field">
+          <label for="unit-code">Mã đơn vị tính</label>
+          <input
+            #codeInput
+            id="unit-code"
+            pInputText
+            formControlName="code"
+            [readOnly]="saving()"
+            (blur)="normalizeCode()"
+            class="code-input"
+            autocomplete="off"
+            required
+            aria-describedby="unit-code-message"
+            [attr.aria-invalid]="
+              codeError() || (form.controls.code.touched && form.controls.code.invalid)
+                ? 'true'
+                : null
+            "
+          />
+          <div id="unit-code-message">
+            @if (form.controls.code.disabled) {
+              <span class="help">Mã đã được sử dụng và đã khóa.</span>
+            } @else if (codeError()) {
+              <span class="error" role="alert">{{ codeError() }}</span>
+            } @else if (form.controls.code.touched && form.controls.code.invalid) {
+              <span class="error">Nhập mã đơn vị tính.</span>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="unit-name">Tên đơn vị tính</label>
+          <input
+            #nameInput
+            id="unit-name"
+            pInputText
+            formControlName="name"
+            [readOnly]="saving()"
+            required
+            aria-describedby="unit-name-message"
+            [attr.aria-invalid]="
+              nameError() || (form.controls.name.touched && form.controls.name.invalid)
+                ? 'true'
+                : null
+            "
+          />
+          <div id="unit-name-message">
+            @if (nameError()) {
+              <span class="error" role="alert">{{ nameError() }}</span>
+            } @else if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="error">Nhập tên đơn vị tính.</span>
+            }
+          </div>
+        </div>
+        @if (!dialog().unit) {
+          <label class="active-control">
+            <input
+              type="checkbox"
+              formControlName="isActive"
+              [attr.disabled]="saving() ? '' : null"
+            />
+            Hoạt động
+          </label>
+        }
+      </fieldset>
+    }
+    @if (dialogNotice()) {
+      <p class="help" role="status">{{ dialogNotice() }}</p>
+    }
+    @if (dialogError()) {
+      <p-message severity="error">{{ dialogError() }}</p-message>
+    }
+    @if (refreshRequired()) {
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [attr.aria-disabled]="saving() || null"
+        (click)="refreshLockedUnit()"
+      >
+        Tải lại mã đơn vị tính
+      </button>
+    }
+    <div class="dialog-actions">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        (click)="close()"
+        [attr.aria-disabled]="saving() || null"
+      >
+        Hủy
+      </button>
+      <button
+        pButton
+        type="submit"
+        [severity]="dialog().kind === 'disable' ? 'danger' : 'primary'"
+        [attr.aria-disabled]="saving() || refreshRequired() || null"
+      >
+        {{ saving() ? 'Đang lưu…' : dialog().kind === 'disable' ? 'Ngừng sử dụng' : 'Lưu' }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

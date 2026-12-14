@@ -33,5 +33,11 @@ export const routes: Routes = [
     title: 'Khách hàng | Glory MESP',
     loadComponent: () => import('./customers/customer-page').then((page) => page.CustomerPage),
   },
+  {
+    path: 'master-data/units-of-measure',
+    title: 'Đơn vị tính | Glory MESP',
+    loadComponent: () =>
+      import('./units-of-measure/unit-of-measure-page').then((page) => page.UnitOfMeasurePage),
+  },
   { path: '**', redirectTo: 'preview' },
 ];
