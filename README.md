@@ -43,7 +43,7 @@ npm run migration:run -w mesp-api
 npm run migration:show -w mesp-api
 ```
 
-Migration baseline tạo lịch sử migration. Để hoàn tác migration gần nhất, chạy `npm run migration:revert -w mesp-api`.
+Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất. Hoàn tác migration tiền tệ sẽ xóa bảng và dữ liệu của bảng nên chỉ dùng để kiểm tra trên database thử riêng.
 
 Chạy backend ở chế độ watch bằng `npm run start:api`. Endpoint `GET http://localhost:3000/api/health` trả HTTP 200 khi backend và PostgreSQL hoạt động, hoặc HTTP 503 khi health check thất bại.
 
@@ -55,15 +55,30 @@ npm run lint -w mesp-api
 npm test -w mesp-api
 ```
 
+### Kiểm thử tích hợp tiền tệ
+
+Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Bộ kiểm thử chạy migration, kiểm tra HTTP và tranh chấp giữa các giao dịch, rồi dọn các bảng nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
+
+```sh
+export TEST_POSTGRES_HOST=127.0.0.1
+export TEST_POSTGRES_PORT=5433
+export TEST_POSTGRES_DB=mesp_currency_test
+export TEST_POSTGRES_USER=postgres
+# Đặt TEST_POSTGRES_PASSWORD theo mật khẩu của database thử.
+npm run test:integration -w mesp-api
+```
+
+Danh mục dùng collation ICU `und-x-icu` trong PostgreSQL để tìm tên tiếng Việt không phân biệt hoa thường. Các bài kiểm thử đã chạy trên PostgreSQL 19 của Homebrew có ICU.
+
 ## Chạy frontend
 
 ```sh
 npm start
 ```
 
-Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system.
+Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Chọn **Tiền tệ** trong menu hoặc mở trực tiếp `/master-data/currencies`.
 
-Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ phục vụ frontend cần trả về `index.html` cho các đường dẫn Angular như `/preview`.
+Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ cần chuyển tiếp `/api` sang NestJS trước khi áp dụng SPA fallback về `index.html` cho các đường dẫn Angular như `/preview` và `/master-data/currencies`.
 
 ## Địa chỉ backend
 
@@ -73,6 +88,8 @@ Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ 
 | `production` qua `npm run build` | `/api` cùng origin với frontend | [environment.ts](apps/web/src/environments/environment.ts) |
 
 Sửa `apiBaseUrl` trong tệp tương ứng trước khi build cho môi trường đó. Với mặc định production, máy chủ cần chuyển tiếp `/api` đến NestJS. Nếu frontend gọi backend ở origin khác, cấu hình CORS ở backend để cho phép origin frontend. URL được đóng gói cùng mã frontend và chỉ dùng cho giá trị công khai.
+
+Client tiền tệ gọi `/api/currencies` cùng origin. `npm start` chuyển `/api/**` tới `http://localhost:3000` qua [proxy dev](apps/web/proxy.conf.json). Hai endpoint ghi tiền tệ hiện chưa có kiểm soát quyền. Chỉ mở quyền ghi cho người dùng thực sau khi hoàn thành và kiểm tra MESP-27.
 
 ## Đóng góp
 
