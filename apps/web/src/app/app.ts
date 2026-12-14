@@ -25,6 +25,7 @@ export class App {
     { label: 'Components', route: '/preview/components' },
     { label: 'MES Patterns', route: '/preview/patterns' },
     { label: 'Tiền tệ', route: '/master-data/currencies' },
+    { label: 'Khách hàng', route: '/master-data/customers' },
   ];
 
   constructor() {

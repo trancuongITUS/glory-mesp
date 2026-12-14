@@ -43,7 +43,7 @@ npm run migration:run -w mesp-api
 npm run migration:show -w mesp-api
 ```
 
-Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất. Hoàn tác migration tiền tệ sẽ xóa bảng và dữ liệu của bảng nên chỉ dùng để kiểm tra trên database thử riêng.
+Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Migration mới nhất `CreateCustomers1797292800000` tạo bảng `customers` rỗng. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất và xóa bảng cùng dữ liệu của migration đó. Chỉ kiểm thử hoàn tác trên database thử riêng.
 
 Chạy backend ở chế độ watch bằng `npm run start:api`. Endpoint `GET http://localhost:3000/api/health` trả HTTP 200 khi backend và PostgreSQL hoạt động, hoặc HTTP 503 khi health check thất bại.
 
@@ -55,41 +55,64 @@ npm run lint -w mesp-api
 npm test -w mesp-api
 ```
 
-### Kiểm thử tích hợp tiền tệ
+### Kiểm thử tích hợp danh mục
 
-Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Bộ kiểm thử chạy migration, kiểm tra HTTP và tranh chấp giữa các giao dịch, rồi dọn các bảng nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
+Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Hai bộ kiểm thử tiền tệ và khách hàng chạy tuần tự trên cùng database, kiểm tra migration, HTTP và tranh chấp giữa các giao dịch. Mỗi bộ giữ khóa advisory và chỉ dọn các bảng do nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
 
 ```sh
 export TEST_POSTGRES_HOST=127.0.0.1
 export TEST_POSTGRES_PORT=5433
-export TEST_POSTGRES_DB=mesp_currency_test
+export TEST_POSTGRES_DB=mesp_catalogue_test
 export TEST_POSTGRES_USER=postgres
 # Đặt TEST_POSTGRES_PASSWORD theo mật khẩu của database thử.
 npm run test:integration -w mesp-api
 ```
 
-Danh mục dùng collation ICU `und-x-icu` trong PostgreSQL để tìm tên tiếng Việt không phân biệt hoa thường. Các bài kiểm thử đã chạy trên PostgreSQL 19 của Homebrew có ICU.
+Danh mục dùng collation ICU `und-x-icu` trong PostgreSQL để tìm tên tiếng Việt không phân biệt hoa thường. Bộ kiểm thử chạy được trên PostgreSQL 19 của Homebrew có ICU.
 
 ## Chạy frontend
 
 ```sh
-npm start
+npm run start:web
 ```
 
-Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Chọn **Tiền tệ** trong menu hoặc mở trực tiếp `/master-data/currencies`.
+Mở [http://localhost:4200](http://localhost:4200). Ứng dụng chuyển đến `/preview`, nơi hiển thị design system. Chọn **Tiền tệ** hoặc **Khách hàng** trong menu, hoặc mở trực tiếp `/master-data/currencies` và `/master-data/customers`.
 
-Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ cần chuyển tiếp `/api` sang NestJS trước khi áp dụng SPA fallback về `index.html` cho các đường dẫn Angular như `/preview` và `/master-data/currencies`.
+Bản build production nằm tại `apps/web/dist/mesp-web/browser`. Máy chủ cần chuyển tiếp `/api` sang NestJS trước khi áp dụng SPA fallback về `index.html` cho các đường dẫn Angular như `/preview`, `/master-data/currencies` và `/master-data/customers`.
 
 ## Địa chỉ backend
 
 | Cấu hình Angular | URL mặc định | Tệp cấu hình |
 | --- | --- | --- |
-| `development` qua `npm start` | `http://localhost:3000/api` | [environment.development.ts](apps/web/src/environments/environment.development.ts) |
+| `development` qua `npm run start:web` | `http://localhost:3000/api` | [environment.development.ts](apps/web/src/environments/environment.development.ts) |
 | `production` qua `npm run build` | `/api` cùng origin với frontend | [environment.ts](apps/web/src/environments/environment.ts) |
 
 Sửa `apiBaseUrl` trong tệp tương ứng trước khi build cho môi trường đó. Với mặc định production, máy chủ cần chuyển tiếp `/api` đến NestJS. Nếu frontend gọi backend ở origin khác, cấu hình CORS ở backend để cho phép origin frontend. URL được đóng gói cùng mã frontend và chỉ dùng cho giá trị công khai.
 
-Client tiền tệ gọi `/api/currencies` cùng origin. `npm start` chuyển `/api/**` tới `http://localhost:3000` qua [proxy dev](apps/web/proxy.conf.json). Hai endpoint ghi tiền tệ hiện chưa có kiểm soát quyền. Chỉ mở quyền ghi cho người dùng thực sau khi hoàn thành và kiểm tra MESP-27.
+Client danh mục gọi `/api/currencies` và `/api/customers` cùng origin. `npm run start:web` chuyển `/api/**` tới `http://localhost:3000` qua [proxy dev](apps/web/proxy.conf.json). Hai endpoint ghi tiền tệ hiện chưa có kiểm soát quyền. Chỉ mở quyền ghi cho người dùng thực sau khi hoàn thành và kiểm tra MESP-27.
+
+## API khách hàng (MESP-16)
+
+| Phương thức và đường dẫn | Hành vi |
+| --- | --- |
+| `GET /api/customers` | Liệt kê theo mã. Dùng `q` để tìm chuỗi con trong mã hoặc tên và `active=true\|false` để lọc trạng thái. Bỏ `active` để xem cả hai trạng thái. |
+| `GET /api/customers/:id` | Đọc hồ sơ theo UUID, kể cả khách đã ngừng sử dụng. |
+| `POST /api/customers` | Tạo với `code`, `name` và `isActive` tùy chọn, mặc định là `true`. |
+| `PATCH /api/customers/:id` | Sửa một hoặc nhiều trường `code`, `name` và `isActive`. Đổi trạng thái giữ nguyên UUID. |
+
+Phản hồi trả về `id`, `code`, `name`, `isActive` và `codeLocked`. Mã được cắt khoảng trắng, viết hoa và giới hạn 2.048 byte UTF-8 sau chuẩn hóa để lưu trong chỉ mục duy nhất. Tên được cắt khoảng trắng và giữ nguyên kiểu chữ. Hai khách hàng có thể trùng tên.
+
+API khách hàng dùng cùng cơ chế truy cập hiện tại với API tiền tệ. MESP-27 sẽ bổ sung quyền xem và ghi cho người dùng.
+
+Khi tích hợp giá riêng và lưu nháp, gọi `CustomerService.markUsed(manager, id, expectedCode)` trong cùng giao dịch ghi tham chiếu. Dùng chung thứ tự khóa khách hàng rồi tiền tệ trong cả hai nghiệp vụ. Lần ghi thành công đầu tiên khóa mã. Hồ sơ vẫn có thể sửa tên và trạng thái.
+
+### Dữ liệu mẫu local
+
+Sau khi chạy migration, dùng script độc lập để thêm 15 khách hàng mã `DEMO-KH-001` đến `DEMO-KH-015`. Danh sách hiển thị 10 hồ sơ mỗi trang khi có nhiều hơn 10 kết quả. Script bỏ qua mã đã tồn tại nên chạy lại giữ nguyên các chỉnh sửa của bạn.
+
+```sh
+npm run seed:customers -w mesp-api
+```
 
 ## Đóng góp
 

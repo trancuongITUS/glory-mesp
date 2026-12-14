@@ -1,0 +1,277 @@
+<section class="customer-page" aria-labelledby="customer-title">
+  <div class="page-header">
+    <h1 id="customer-title">Khách hàng</h1>
+    <button
+      #addButton
+      pButton
+      type="button"
+      (click)="startEdit(addButton)"
+      [attr.aria-disabled]="saving() || null"
+      aria-haspopup="dialog"
+    >
+      Thêm khách hàng
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-field">
+      <label for="customer-search">Tìm khách hàng</label>
+      <input
+        #searchInput
+        id="customer-search"
+        pInputText
+        type="search"
+        [formControl]="search"
+        placeholder="Nhập mã hoặc tên"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="customer-status" id="customer-status-label">Trạng thái</label>
+      <p-select
+        inputId="customer-status"
+        ariaLabelledBy="customer-status-label"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [formControl]="activeFilter"
+      />
+    </div>
+  </div>
+
+  @if (pageError()) {
+    <p-message severity="error">{{ pageError() }}</p-message>
+  }
+  @if (pageNotice()) {
+    <p class="feedback" role="status">{{ pageNotice() }}</p>
+  }
+  @if (loadError()) {
+    <div class="feedback">
+      <p-message severity="error">Không tải được danh mục khách hàng.</p-message>
+      <button pButton type="button" severity="secondary" (click)="retry(searchInput)">
+        Thử lại
+      </button>
+    </div>
+  } @else {
+    <div
+      class="table-region"
+      role="region"
+      aria-label="Danh mục khách hàng"
+      tabindex="0"
+      [attr.aria-busy]="loading()"
+    >
+      <p-table
+        [value]="rows()"
+        [loading]="loading()"
+        [paginator]="true"
+        [alwaysShowPaginator]="false"
+        [rows]="pageSize"
+        [first]="first()"
+        (onPage)="first.set($event.first)"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="{first}–{last} / {totalRecords} khách hàng"
+        dataKey="id"
+        [rowTrackBy]="trackCustomer"
+        tableStyleClass="glr-table"
+      >
+        <ng-template #header>
+          <tr>
+            <th scope="col">Mã</th>
+            <th scope="col">Tên</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-customer>
+          <tr>
+            <td class="code">{{ customer.code }}</td>
+            <td>{{ customer.name }}</td>
+            <td>
+              <p-tag
+                [severity]="customer.isActive ? 'success' : 'secondary'"
+                [value]="customer.isActive ? 'Hoạt động' : 'Ngừng sử dụng'"
+                [rounded]="true"
+              >
+                <span
+                  class="glr-badge__dot"
+                  [class.is-active]="customer.isActive"
+                  aria-hidden="true"
+                ></span>
+              </p-tag>
+            </td>
+            <td>
+              @let statusAction =
+                (customer.isActive ? 'Ngừng sử dụng ' : 'Kích hoạt ') + customer.code;
+              <div class="actions">
+                <button
+                  #editButton
+                  class="row-action"
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [attr.title]="'Sửa ' + customer.code"
+                  [attr.aria-label]="'Sửa ' + customer.code"
+                  aria-haspopup="dialog"
+                  (click)="startEdit(editButton, customer)"
+                  [attr.aria-disabled]="saving() || null"
+                >
+                  <svg pButtonIcon data-p-icon="pencil" aria-hidden="true"></svg>
+                </button>
+                <button
+                  #statusButton
+                  class="row-action"
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [attr.title]="statusAction"
+                  [attr.aria-label]="statusAction"
+                  [attr.aria-haspopup]="customer.isActive ? 'dialog' : null"
+                  (click)="changeStatus(customer, statusButton)"
+                  [attr.aria-disabled]="saving() || null"
+                >
+                  @if (customer.isActive) {
+                    <svg pButtonIcon data-p-icon="ban" aria-hidden="true"></svg>
+                  } @else {
+                    <svg pButtonIcon data-p-icon="check" aria-hidden="true"></svg>
+                  }
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          @if (!loading()) {
+            <tr>
+              <td colspan="4">
+                {{
+                  search.value.trim() || activeFilter.value
+                    ? 'Không tìm thấy khách hàng.'
+                    : 'Chưa có khách hàng.'
+                }}
+              </td>
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>
+    @if (loading()) {
+      <p class="feedback" role="status">Đang tải khách hàng…</p>
+    }
+  }
+</section>
+
+<p-dialog
+  [header]="
+    dialog().kind === 'disable'
+      ? 'Ngừng sử dụng khách hàng'
+      : dialog().customer
+        ? 'Sửa khách hàng'
+        : 'Thêm khách hàng'
+  "
+  [visible]="visible()"
+  (visibleChange)="!$event && close()"
+  (onHide)="restoreFocus()"
+  [modal]="true"
+  [blockScroll]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [style]="{ width: 'min(30rem, calc(100vw - 2rem))' }"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" (keydown.escape)="close()" novalidate>
+    @if (dialog().kind === 'disable') {
+      <p>
+        Ngừng sử dụng <strong>{{ dialog().customer?.code }}</strong>?
+      </p>
+    } @else {
+      <fieldset>
+        <div class="field">
+          <label for="customer-code">Mã khách hàng</label>
+          <input
+            #codeInput
+            id="customer-code"
+            pInputText
+            formControlName="code"
+            [readOnly]="saving()"
+            class="code-input"
+            autocomplete="off"
+            required
+            aria-describedby="customer-code-message"
+            [attr.aria-invalid]="
+              codeError() || (form.controls.code.touched && form.controls.code.invalid)
+                ? 'true'
+                : null
+            "
+          />
+          <div id="customer-code-message">
+            @if (form.controls.code.disabled) {
+              <span class="help">Mã đã được sử dụng và đã khóa.</span>
+            } @else if (codeError()) {
+              <span class="error" role="alert">{{ codeError() }}</span>
+            } @else if (form.controls.code.touched && form.controls.code.invalid) {
+              <span class="error">Nhập mã khách hàng.</span>
+            }
+          </div>
+        </div>
+        <div class="field">
+          <label for="customer-name">Tên khách hàng</label>
+          <input
+            #nameInput
+            id="customer-name"
+            pInputText
+            formControlName="name"
+            [readOnly]="saving()"
+            required
+            aria-describedby="customer-name-message"
+            [attr.aria-invalid]="
+              form.controls.name.touched && form.controls.name.invalid ? 'true' : null
+            "
+          />
+          <div id="customer-name-message">
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="error">Nhập tên khách hàng.</span>
+            }
+          </div>
+        </div>
+      </fieldset>
+    }
+    @if (dialogNotice()) {
+      <p class="help" role="status">{{ dialogNotice() }}</p>
+    }
+    @if (dialogError()) {
+      <p-message severity="error">{{ dialogError() }}</p-message>
+    }
+    @if (refreshRequired()) {
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [attr.aria-disabled]="saving() || null"
+        (click)="refreshLockedCustomer()"
+      >
+        Tải lại mã khách hàng
+      </button>
+    }
+    <div class="dialog-actions">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        (click)="close()"
+        [attr.aria-disabled]="saving() || null"
+      >
+        Hủy
+      </button>
+      <button
+        pButton
+        type="submit"
+        [severity]="dialog().kind === 'disable' ? 'danger' : 'primary'"
+        [attr.aria-disabled]="saving() || refreshRequired() || null"
+      >
+        {{ saving() ? 'Đang lưu…' : dialog().kind === 'disable' ? 'Ngừng sử dụng' : 'Lưu' }}
+      </button>
+    </div>
+  </form>
+</p-dialog>
