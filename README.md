@@ -43,7 +43,7 @@ npm run migration:run -w mesp-api
 npm run migration:show -w mesp-api
 ```
 
-Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Migration khách hàng tạo bảng `customers` rỗng. Migration `CreateUnitsOfMeasure1797379200000` tạo bảng `units_of_measure` với 15 đơn vị có sẵn và UUID cố định. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất và xóa bảng cùng dữ liệu của migration đó. Chỉ kiểm thử hoàn tác trên database thử riêng.
+Migration baseline tạo lịch sử migration. Migration tiền tệ tạo bảng `currencies` và khởi tạo VND, USD, JPY. Migration khách hàng tạo bảng `customers` rỗng. Migration `CreateUnitsOfMeasure1797379200000` tạo bảng `units_of_measure` với 15 đơn vị có sẵn và UUID cố định. Migration `CreateDeliveryAddresses1797465600000` tạo bảng `delivery_addresses` rỗng, liên kết từng địa chỉ với khách hàng qua UUID. Lệnh `npm run migration:revert -w mesp-api` hoàn tác migration gần nhất và xóa bảng cùng dữ liệu của migration đó. Chỉ kiểm thử hoàn tác trên database thử riêng.
 
 Chạy backend ở chế độ watch bằng `npm run start:api`. Endpoint `GET http://localhost:3000/api/health` trả HTTP 200 khi backend và PostgreSQL hoạt động, hoặc HTTP 503 khi health check thất bại.
 
@@ -57,7 +57,7 @@ npm test -w mesp-api
 
 ### Kiểm thử tích hợp danh mục
 
-Tạo một database PostgreSQL riêng với schema `public` trống và tên kết thúc bằng `_test`. Ba bộ kiểm thử tiền tệ, khách hàng và đơn vị tính chạy tuần tự trên cùng database, kiểm tra migration, HTTP và tranh chấp giữa các giao dịch. Mỗi bộ giữ khóa advisory và chỉ dọn các bảng do nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
+Tạo một database PostgreSQL riêng có collation ICU với schema `public` trống và tên kết thúc bằng `_test`. Bốn bộ kiểm thử tiền tệ, khách hàng, đơn vị tính và địa chỉ giao hàng chạy tuần tự trên cùng database, kiểm tra migration, HTTP và tranh chấp giữa các giao dịch. Mỗi bộ giữ khóa advisory và chỉ dọn các bảng do nó tạo. Cấu hình test dùng đủ năm biến bên dưới. Bộ test dừng nếu thiếu biến, tên database trùng với cấu hình ứng dụng hoặc schema `public` đã có dữ liệu hay cấu trúc.
 
 ```sh
 export TEST_POSTGRES_HOST=127.0.0.1
@@ -114,6 +114,24 @@ Sau khi chạy migration, dùng script độc lập để thêm 15 khách hàng 
 npm run seed:customers -w mesp-api
 ```
 
+## Địa chỉ giao hàng (MESP-17)
+
+Trên trang **Khách hàng**, chọn **Địa chỉ giao** tại dòng khách để mở bảng bên. Mỗi địa chỉ có UUID riêng nên một khách có thể lưu nhiều điểm trùng nội dung. Người nhận và liên hệ là văn bản tùy chọn. Khách đã ngừng sử dụng vẫn tra cứu được địa chỉ. Khi khách hoạt động trở lại, mỗi địa chỉ giữ trạng thái trước đó. Thêm địa chỉ vẫn cho phép sửa mã khách nếu mã chưa được sử dụng trong nghiệp vụ khác.
+
+Các đường dẫn dưới đây dùng gốc `/api/customers/:customerId/delivery-addresses`.
+
+| Phương thức | Hành vi |
+| --- | --- |
+| `GET` | Sắp theo địa chỉ rồi UUID. Dùng `q` để tìm trong địa chỉ, người nhận hoặc liên hệ và `active=true\|false` để lọc trạng thái. Bỏ `active` để xem cả hai trạng thái. |
+| `GET ?selectable=true` | Trả các địa chỉ hoạt động nếu khách đang hoạt động. Trả mảng rỗng nếu khách đã ngừng. Kết hợp `active=false` trả HTTP 400. Sales chọn địa chỉ khi lập đơn ở MESP-11. |
+| `GET /:id` | Đọc đúng cặp UUID khách hàng và địa chỉ, kể cả khi một trong hai đã ngừng. |
+| `POST` | Tạo với `address` bắt buộc. `recipientName`, `contactInfo` và `isActive` là tùy chọn, mặc định trạng thái hoạt động. |
+| `PATCH /:id` | Sửa ít nhất một trường trong `address`, `recipientName`, `contactInfo`, `isActive`. Dùng `null` để xóa người nhận hoặc liên hệ. |
+
+Phản hồi địa chỉ gồm `id`, `customerId`, `address`, `recipientName`, `contactInfo`, `isActive`. Khách hoặc cặp UUID không tồn tại trả HTTP 404. Ghi cho khách đã ngừng trả HTTP 409 với mã `CUSTOMER_INACTIVE`.
+
+Toàn bộ API địa chỉ, kể cả GET, cần `MESP_CUSTOMER_LOCAL_WRITES=true` trên backend local. MESP-27 sẽ bổ sung quyền xem và ghi cho môi trường chia sẻ. Khi tích hợp xác nhận đơn ở MESP-12, kiểm tra lại địa chỉ trong giao dịch, khóa khách hàng trước rồi đến địa chỉ và lưu bản chụp cùng giao dịch xác nhận.
+
 ## Đơn vị tính (MESP-14)
 
 | Phương thức và đường dẫn | Hành vi |
@@ -129,7 +147,7 @@ Khi lưu SKU trong MESP-15, gọi `UnitOfMeasureService.markUsed(manager, select
 
 ### Bật ghi danh mục trên máy local
 
-Đặt `NODE_ENV=development` và `MESP_UOM_LOCAL_WRITES=true` trong `apps/api/.env` để thử thêm/sửa đơn vị tính. Đặt `MESP_CUSTOMER_LOCAL_WRITES=true` để mở ghi khách hàng độc lập. Khi ít nhất một cờ có hiệu lực, backend chỉ lắng nghe tại `127.0.0.1`. Cả hai cờ mặc định tắt, chỉ có hiệu lực trong `development` hoặc `test`. POST và PATCH trả HTTP 403 khi ghi bị tắt. MESP-27 phụ trách quyền đọc và ghi cho người dùng thực.
+Đặt `NODE_ENV=development` và `MESP_UOM_LOCAL_WRITES=true` trong `apps/api/.env` để thử thêm/sửa đơn vị tính. Đặt `MESP_CUSTOMER_LOCAL_WRITES=true` để mở ghi khách hàng và truy cập API địa chỉ giao hàng. Khi ít nhất một cờ có hiệu lực, backend chỉ lắng nghe tại `127.0.0.1`. Cả hai cờ mặc định tắt, chỉ có hiệu lực trong `development` hoặc `test`. Các thao tác được bảo vệ trả HTTP 403 khi cờ tương ứng bị tắt. MESP-27 phụ trách quyền đọc và ghi cho người dùng thực.
 
 ## Đóng góp
 
