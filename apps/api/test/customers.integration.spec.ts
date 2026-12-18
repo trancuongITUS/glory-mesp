@@ -60,12 +60,14 @@ beforeAll(async () => {
     'CreateCurrencies1797206400000',
     customerMigration,
     uomMigration,
+    'CreateDeliveryAddresses1797465600000',
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.showMigrations()).toBe(false);
   expect(await database.getRepository(Customer).count()).toBe(0);
 
   // Recreate the MESP-18 schema with existing data before testing the upgrade.
+  await database.undoLastMigration();
   await database.undoLastMigration();
   await database.undoLastMigration();
   expect(
@@ -82,10 +84,12 @@ beforeAll(async () => {
   expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
     customerMigration,
     uomMigration,
+    'CreateDeliveryAddresses1797465600000',
   ]);
   expect(await currencies.find({ order: { code: 'ASC' } })).toEqual(
     previousCurrencies,
   );
+  await database.undoLastMigration();
   await database.undoLastMigration();
   await database.undoLastMigration();
   expect(await currencies.find({ order: { code: 'ASC' } })).toEqual(
@@ -100,6 +104,7 @@ beforeAll(async () => {
     'CreateCurrencies1797206400000',
     customerMigration,
     uomMigration,
+    'CreateDeliveryAddresses1797465600000',
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.getRepository(Customer).count()).toBe(0);

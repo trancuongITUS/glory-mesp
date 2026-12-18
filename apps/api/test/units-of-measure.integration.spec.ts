@@ -107,6 +107,7 @@ beforeAll(async () => {
     'CreateCurrencies1797206400000',
     'CreateCustomers1797292800000',
     migration,
+    'CreateDeliveryAddresses1797465600000',
   ]);
   const originalSeeds = await seeds();
   expect(originalSeeds).toEqual(
@@ -121,6 +122,7 @@ beforeAll(async () => {
   );
   expect(new Set(originalSeeds.map(({ id }) => id)).size).toBe(15);
 
+  await database.undoLastMigration();
   await database.undoLastMigration();
   expect(
     await database.query(
@@ -140,6 +142,7 @@ beforeAll(async () => {
   const oldCurrencies = await currencies.find({ order: { code: 'ASC' } });
   expect((await database.runMigrations()).map(({ name }) => name)).toEqual([
     migration,
+    'CreateDeliveryAddresses1797465600000',
   ]);
   expect(await seeds()).toEqual(originalSeeds);
   expect(await customers.find()).toEqual([existing]);

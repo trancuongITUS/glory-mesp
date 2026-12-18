@@ -103,6 +103,20 @@
                 (customer.isActive ? 'Ngừng sử dụng ' : 'Kích hoạt ') + customer.code;
               <div class="actions">
                 <button
+                  #addressButton
+                  class="row-action"
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [attr.title]="'Địa chỉ giao hàng'"
+                  [attr.aria-label]="'Địa chỉ giao của ' + customer.code"
+                  aria-haspopup="dialog"
+                  (click)="addressDrawer.open(customer, addressButton, addButton)"
+                >
+                  <svg pButtonIcon data-p-icon="address-book" aria-hidden="true"></svg>
+                </button>
+                <button
                   #editButton
                   class="row-action"
                   pButton
@@ -160,6 +174,8 @@
     }
   }
 </section>
+
+<mesp-delivery-address-drawer #addressDrawer />
 
 <p-dialog
   [header]="

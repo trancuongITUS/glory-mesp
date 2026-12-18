@@ -3,7 +3,7 @@ import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 
 const maxCodeBytes = 2048;
-const postgresText = z
+export const postgresText = z
   .string()
   .trim()
   .refine((value) => !value.includes('\0') && !/[\uD800-\uDFFF]/u.test(value), {

@@ -1,0 +1,161 @@
+.drawer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  --address-action-size: var(--mesp-button-height);
+  overflow-wrap: anywhere;
+}
+
+.drawer-header,
+.drawer-content {
+  padding: var(--space-4);
+}
+
+.drawer-header,
+.actions,
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.drawer-header {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--mesp-border);
+}
+
+.drawer-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  padding-block-end: 0;
+}
+
+.drawer-content > :not(.address-list, .drawer-editor) {
+  flex-shrink: 0;
+}
+
+.address-list,
+.drawer-editor {
+  min-block-size: 0;
+  overflow-y: auto;
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+  padding-block-end: var(--space-4);
+}
+
+.address-list {
+  flex: 1;
+}
+
+.add-address {
+  align-self: flex-start;
+  margin-block-end: var(--space-3);
+}
+
+h2,
+h3,
+p {
+  margin-block: 0 var(--space-2);
+}
+
+.drawer-header h2 {
+  margin: 0;
+}
+
+.customer,
+.filters {
+  margin-block-end: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+}
+
+.field :is(input, textarea, select) {
+  inline-size: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field select {
+  min-block-size: var(--mesp-input-height);
+  border: 1px solid var(--mesp-border);
+  border-radius: var(--radius);
+  padding-inline: var(--space-2);
+  background: var(--p-content-background);
+  color: inherit;
+  font: inherit;
+}
+
+.points {
+  list-style: none;
+  padding: 0;
+  margin-block: 0;
+}
+
+.points li {
+  border-block-start: 1px solid var(--mesp-border);
+  padding-block: var(--space-3);
+}
+
+.point-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.address-text {
+  white-space: pre-wrap;
+}
+
+.point-heading .address-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.point-heading:has(.point-actions) .address-text {
+  padding-block-start: max(0px, calc((var(--address-action-size) - 1lh) / 2));
+}
+
+.point-actions {
+  display: flex;
+  gap: var(--space-1);
+  --p-button-text-secondary-color: var(--mesp-fg-muted);
+}
+
+.row-action {
+  inline-size: var(--address-action-size);
+  min-inline-size: var(--address-action-size);
+  block-size: var(--address-action-size);
+  padding-inline: 0;
+}
+
+.actions {
+  flex-wrap: wrap;
+  margin-block-start: var(--space-3);
+}
+
+.muted {
+  color: var(--mesp-fg-muted);
+}
+
+.error {
+  color: var(--mesp-danger);
+}
+
+@media (pointer: coarse) {
+  .drawer {
+    --address-action-size: 44px;
+  }
+
+  button {
+    min-block-size: 44px;
+  }
+}

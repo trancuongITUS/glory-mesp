@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 import { validateEnvironment } from '../src/config/environment.js';
 import { Currency } from '../src/currencies/currency.entity.js';
 import { Customer } from '../src/customers/customer.entity.js';
+import { DeliveryAddress } from '../src/customers/delivery-addresses/delivery-address.entity.js';
 import { databaseOptions } from '../src/database/database-options.js';
 import { UnitOfMeasure } from '../src/units-of-measure/unit-of-measure.entity.js';
 
@@ -39,7 +40,7 @@ function integrationDatabase() {
 
   const options = {
     ...databaseOptions(settings),
-    entities: [Currency, Customer, UnitOfMeasure],
+    entities: [Currency, Customer, UnitOfMeasure, DeliveryAddress],
   };
   return new DataSource(options);
 }
@@ -79,7 +80,7 @@ export async function openIntegrationDatabase() {
     async close() {
       try {
         await lock.query(
-          'DROP TABLE IF EXISTS public.units_of_measure, public.customers, public.currencies, public.migrations',
+          'DROP TABLE IF EXISTS public.delivery_addresses, public.units_of_measure, public.customers, public.currencies, public.migrations',
         );
       } finally {
         try {

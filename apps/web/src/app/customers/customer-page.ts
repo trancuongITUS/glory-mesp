@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AddressBook } from '@primeicons/angular/address-book';
 import { Ban } from '@primeicons/angular/ban';
 import { Check } from '@primeicons/angular/check';
 import { Pencil } from '@primeicons/angular/pencil';
@@ -25,6 +26,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { catchError, finalize, of, startWith, Subject, switchMap, timer } from 'rxjs';
 import { Customer, CustomerApi, CustomerFilter, CustomerInput } from './customer-api';
+import { DeliveryAddressDrawer } from './delivery-addresses/delivery-address-drawer';
 
 function requiredText(control: AbstractControl) {
   return String(control.value).trim() ? null : { required: true };
@@ -39,11 +41,13 @@ type CustomerDialog =
     ReactiveFormsModule,
     ButtonModule,
     DialogModule,
+    DeliveryAddressDrawer,
     InputTextModule,
     MessageModule,
     SelectModule,
     TableModule,
     TagModule,
+    AddressBook,
     Ban,
     Check,
     Pencil,

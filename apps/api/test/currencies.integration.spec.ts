@@ -52,6 +52,7 @@ beforeAll(async () => {
     'CreateCurrencies1797206400000',
     'CreateCustomers1797292800000',
     'CreateUnitsOfMeasure1797379200000',
+    'CreateDeliveryAddresses1797465600000',
   ]);
   expect(await database.runMigrations()).toEqual([]);
   expect(await database.showMigrations()).toBe(false);

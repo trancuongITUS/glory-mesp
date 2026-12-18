@@ -1,0 +1,248 @@
+<p-drawer
+  [visible]="customer() !== null"
+  position="right"
+  [pt]="drawerRoot"
+  [style]="{ width: 'min(100vw, 32rem)' }"
+  [blockScroll]="true"
+  [dismissible]="false"
+  [closeOnEscape]="false"
+  (onShow)="focusClose()"
+>
+  <ng-template #headless>
+    <section class="drawer" tabindex="-1" (keydown.escape)="escape($event)">
+      <header class="drawer-header">
+        <h2 id="delivery-address-title">Địa chỉ giao hàng</h2>
+        <button
+          #closeButton
+          pButton
+          type="button"
+          severity="secondary"
+          [text]="true"
+          [attr.aria-disabled]="saving() || null"
+          (click)="close()"
+        >
+          Đóng
+        </button>
+      </header>
+      @if (customer(); as current) {
+        <div class="drawer-content">
+          <div class="customer">
+            <p>
+              <strong>{{ current.code }}</strong> · {{ current.name }}
+            </p>
+            @if (statusKnown()) {
+              <p>{{ current.isActive ? 'Hoạt động' : 'Ngừng sử dụng' }}</p>
+              @if (!current.isActive) {
+                <p class="muted">Khách hàng đã ngừng sử dụng. Chỉ có thể tra cứu địa chỉ.</p>
+              }
+            } @else if (profileError()) {
+              <p role="status">{{ profileError() }}</p>
+              <button pButton type="button" severity="secondary" (click)="loadCustomer()">
+                Thử tải trạng thái
+              </button>
+            } @else {
+              <p role="status">Đang kiểm tra trạng thái khách hàng…</p>
+            }
+          </div>
+          @if (actionError()) {
+            <p class="error" role="alert">{{ actionError() }}</p>
+          }
+          @if (notice()) {
+            <p role="status">{{ notice() }}</p>
+          }
+
+          @if (editor(); as view) {
+            <form class="drawer-editor" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              @if (view.mode === 'disable') {
+                <h3>Ngừng sử dụng địa chỉ?</h3>
+                <p class="address-text">{{ view.input?.address ?? view.point.address }}</p>
+              } @else {
+                <h3>{{ view.point ? 'Sửa địa chỉ' : 'Thêm địa chỉ' }}</h3>
+                <div class="field">
+                  <label for="delivery-address">Địa chỉ</label>
+                  <textarea
+                    #addressInput
+                    pTextarea
+                    id="delivery-address"
+                    formControlName="address"
+                    rows="4"
+                    required
+                    [readOnly]="saving()"
+                    [attr.aria-invalid]="
+                      form.controls.address.touched && form.controls.address.invalid ? 'true' : null
+                    "
+                    aria-describedby="delivery-address-error"
+                  ></textarea>
+                  <div id="delivery-address-error">
+                    @if (form.controls.address.touched && form.controls.address.invalid) {
+                      <span class="error">Nhập địa chỉ giao hàng.</span>
+                    }
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="delivery-recipient">Người nhận</label>
+                  <input
+                    pInputText
+                    id="delivery-recipient"
+                    formControlName="recipientName"
+                    [readOnly]="saving()"
+                  />
+                </div>
+                <div class="field">
+                  <label for="delivery-contact">Liên hệ</label>
+                  <input
+                    pInputText
+                    id="delivery-contact"
+                    formControlName="contactInfo"
+                    [readOnly]="saving()"
+                  />
+                </div>
+                <label class="checkbox">
+                  <input
+                    type="checkbox"
+                    formControlName="isActive"
+                    [attr.aria-disabled]="saving() || null"
+                    (click)="guardStatusChange($event)"
+                  />
+                  Đang hoạt động
+                </label>
+              }
+              <div class="actions">
+                <button
+                  #confirmButton
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [attr.aria-disabled]="saving() || null"
+                  (click)="cancelEditor()"
+                >
+                  Hủy
+                </button>
+                <button
+                  pButton
+                  type="submit"
+                  [severity]="view.mode === 'disable' ? 'danger' : 'primary'"
+                  [attr.aria-disabled]="saving() || !canWrite() || null"
+                >
+                  {{ saving() ? 'Đang lưu…' : view.mode === 'disable' ? 'Ngừng sử dụng' : 'Lưu' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="filters">
+              <div class="field">
+                <label for="delivery-search">Tìm địa chỉ, người nhận hoặc liên hệ</label>
+                <input pInputText id="delivery-search" type="search" [formControl]="search" />
+              </div>
+              <div class="field">
+                <label for="delivery-status">Trạng thái địa chỉ</label>
+                <select id="delivery-status" [formControl]="active">
+                  <option value="">Tất cả</option>
+                  <option value="true">Hoạt động</option>
+                  <option value="false">Ngừng sử dụng</option>
+                </select>
+              </div>
+            </div>
+            @if (canWrite()) {
+              <button
+                class="add-address"
+                pButton
+                type="button"
+                [disabled]="saving()"
+                (click)="edit()"
+              >
+                Thêm địa chỉ
+              </button>
+            }
+            <div class="address-list">
+              @switch (listState()) {
+                @case ('loading') {
+                  <p role="status">Đang tải địa chỉ giao hàng…</p>
+                }
+                @case ('error') {
+                  <p class="error" role="alert">{{ listError() }}</p>
+                  <button pButton type="button" severity="secondary" (click)="reload()">
+                    Thử tải địa chỉ
+                  </button>
+                }
+                @default {
+                  @if (points().length === 0) {
+                    <p role="status">
+                      {{
+                        search.value.trim() || active.value
+                          ? 'Không tìm thấy địa chỉ phù hợp.'
+                          : 'Chưa có địa chỉ giao hàng.'
+                      }}
+                    </p>
+                  } @else {
+                    <ul class="points" aria-label="Danh sách địa chỉ giao hàng">
+                      @for (point of points(); track point.id) {
+                        <li>
+                          <div class="point-heading">
+                            <p class="address-text">
+                              <strong>{{ point.address }}</strong>
+                            </p>
+                            @if (canWrite()) {
+                              @let statusAction = point.isActive ? 'Ngừng sử dụng' : 'Kích hoạt';
+                              <div class="point-actions">
+                                <button
+                                  class="row-action"
+                                  pButton
+                                  type="button"
+                                  severity="secondary"
+                                  [text]="true"
+                                  title="Sửa"
+                                  [attr.aria-label]="
+                                    'Sửa địa chỉ ' + ($index + 1) + ' · ' + point.address
+                                  "
+                                  [disabled]="saving()"
+                                  (click)="edit(point)"
+                                >
+                                  <svg pButtonIcon data-p-icon="pencil" aria-hidden="true"></svg>
+                                </button>
+                                <button
+                                  class="row-action"
+                                  pButton
+                                  type="button"
+                                  severity="secondary"
+                                  [text]="true"
+                                  [attr.title]="statusAction"
+                                  [attr.aria-label]="
+                                    statusAction +
+                                    ' địa chỉ ' +
+                                    ($index + 1) +
+                                    ' · ' +
+                                    point.address
+                                  "
+                                  [attr.aria-disabled]="saving() || null"
+                                  (click)="changeStatus(point)"
+                                >
+                                  @if (point.isActive) {
+                                    <svg pButtonIcon data-p-icon="ban" aria-hidden="true"></svg>
+                                  } @else {
+                                    <svg pButtonIcon data-p-icon="check" aria-hidden="true"></svg>
+                                  }
+                                </button>
+                              </div>
+                            }
+                          </div>
+                          @if (point.recipientName) {
+                            <p>Người nhận · {{ point.recipientName }}</p>
+                          }
+                          @if (point.contactInfo) {
+                            <p>Liên hệ · {{ point.contactInfo }}</p>
+                          }
+                          <p class="muted">{{ point.isActive ? 'Hoạt động' : 'Ngừng sử dụng' }}</p>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </ng-template>
+</p-drawer>

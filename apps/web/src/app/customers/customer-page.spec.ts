@@ -84,6 +84,31 @@ describe('CustomerPage', () => {
     expect(view.querySelector('tbody tr')?.textContent).toContain('DEMO-01');
   });
 
+  it('opens an inactive customer’s Drawer and returns focus without resetting the second page', () => {
+    const customers = Array.from({ length: 11 }, (_, index) => ({
+      ...customer,
+      id: String(index + 1),
+      code: 'PAGE-' + (index + 1),
+      isActive: false,
+    }));
+    http.expectOne(url).flush(customers);
+    fixture.detectChanges();
+    open('Next Page');
+    const opener = button('Địa chỉ giao của PAGE-11');
+    expect(opener.querySelector('svg[data-p-icon="address-book"][aria-hidden="true"]')).not.toBeNull();
+    expect(opener.textContent?.trim()).toBe('');
+    opener.click();
+    http.expectOne(url + '/11').flush(customers[10]);
+    http.expectOne(url + '/11/delivery-addresses').flush([]);
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Chỉ có thể tra cứu địa chỉ.');
+    open('Đóng');
+    expect(document.activeElement).toBe(opener);
+    expect(view.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(view.querySelector('tbody tr')?.textContent).toContain('PAGE-11');
+    http.expectNone(url);
+  });
+
   it('shows network failure and retries the GET', () => {
     http.expectOne(url).error(new ProgressEvent('error'));
     fixture.detectChanges();

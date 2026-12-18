@@ -133,7 +133,8 @@ export class CustomerService {
     return customer;
   }
 
-  private async lockCustomer(
+  // Use the caller's transaction and acquire this lock before dependent rows.
+  async lockCustomer(
     manager: EntityManager,
     id: string,
   ): Promise<Customer> {
